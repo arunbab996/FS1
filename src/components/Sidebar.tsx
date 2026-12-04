@@ -37,6 +37,8 @@ export function Sidebar({
   onToggleShowAssociate,
   showInvestorTracking,
   onToggleShowInvestorTracking,
+  showTracking,
+  onToggleShowTracking,
 }: {
   isDark: boolean;
   onToggleDark: () => void;
@@ -50,6 +52,8 @@ export function Sidebar({
   onToggleShowAssociate: () => void;
   showInvestorTracking: boolean;
   onToggleShowInvestorTracking: () => void;
+  showTracking: boolean;
+  onToggleShowTracking: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -117,6 +121,7 @@ export function Sidebar({
             .filter((item) => item.view !== "inbox-v2" || showInboxV2)
             .filter((item) => item.view !== "associate" || showAssociate)
             .filter((item) => item.view !== "investor-tracking" || showInvestorTracking)
+            .filter((item) => item.view !== "tracking" || showTracking)
             .map((item) => {
               const Icon = item.icon;
               const isActive = item.view !== undefined && item.view === activeView;
@@ -196,6 +201,12 @@ export function Sidebar({
                 Show Investor Tracking (preview)
               </span>
               <MiniToggle checked={showInvestorTracking} onChange={onToggleShowInvestorTracking} />
+            </label>
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-1 py-1.5">
+              <span className="text-sm text-gray-700 dark:text-neutral-200">
+                Show Tracking (preview)
+              </span>
+              <MiniToggle checked={showTracking} onChange={onToggleShowTracking} />
             </label>
           </div>
         )}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useScheduler } from "./associate/jobs/useScheduler";
 import { AssociateView } from "./associate/ui/AssociateView";
 import { InvestorTrackingView } from "./tracking/ui/InvestorTrackingView";
+import { TrackingView } from "./trackingHub/ui/TrackingView";
 import { FooterBar } from "./components/FooterBar";
 import { InboxView } from "./components/InboxView";
 import { InboxV2View } from "./components/InboxV2View";
@@ -44,6 +45,13 @@ function App() {
   const [showInvestorTracking, setShowInvestorTracking] = useState(() => {
     try {
       return localStorage.getItem("fs_show_investor_tracking") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [showTracking, setShowTracking] = useState(() => {
+    try {
+      return localStorage.getItem("fs_show_tracking") === "true";
     } catch {
       return false;
     }
@@ -141,6 +149,19 @@ function App() {
     });
   }
 
+  function handleToggleShowTracking() {
+    setShowTracking((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("fs_show_tracking", String(next));
+      } catch {
+        // Storage unavailable: the toggle still works for this visit.
+      }
+      setActiveView(next ? "tracking" : "equity-signals");
+      return next;
+    });
+  }
+
   // A null decision clears it, returning the signal to the Inbox.
   function handleInboxDecide(ids: string[], decision: InboxDecision | null) {
     setInboxDecisions((prev) => {
@@ -174,10 +195,14 @@ function App() {
           onToggleShowAssociate={handleToggleShowAssociate}
           showInvestorTracking={showInvestorTracking}
           onToggleShowInvestorTracking={handleToggleShowInvestorTracking}
+          showTracking={showTracking}
+          onToggleShowTracking={handleToggleShowTracking}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {activeView === "investor-tracking" ? (
+          {activeView === "tracking" ? (
+            <TrackingView />
+          ) : activeView === "investor-tracking" ? (
             <InvestorTrackingView />
           ) : activeView === "associate" ? (
             <AssociateView toast={associateToast} onToast={setAssociateToast} />
@@ -247,7 +272,7 @@ function App() {
             </>
           )}
 
-          {activeView !== "reports" && activeView !== "profile" && activeView !== "inbox-v2" && activeView !== "associate" && activeView !== "investor-tracking" && (
+          {activeView !== "reports" && activeView !== "profile" && activeView !== "inbox-v2" && activeView !== "associate" && activeView !== "investor-tracking" && activeView !== "tracking" && (
             <FooterBar />
           )}
         </div>
