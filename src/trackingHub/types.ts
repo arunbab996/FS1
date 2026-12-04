@@ -101,7 +101,7 @@ export type TrackingEvent =
       personId: string;
       occurredAt: string;
       summary: string;
-      detail: { target: EventTarget; kind: "like" | "reaction" | "comment"; postUrl: string; postSnippet: string };
+      detail: { target: EventTarget; kind: "like" | "reaction" | "comment" | "share"; postUrl: string; postSnippet: string };
     }
   | {
       id: string;
