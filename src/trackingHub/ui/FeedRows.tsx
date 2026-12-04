@@ -134,7 +134,7 @@ export function RollupRow({ rollup, focused, expanded, onToggle }: { rollup: Rol
                     </span>
                   ) : (
                     <span title="Demo post link — opens LinkedIn once live data is connected" className="inline-flex items-center gap-1">
-                      {e.detail.kind === "comment" ? "Commented" : e.detail.kind === "reaction" ? "Reacted" : "Liked"}
+                      {e.detail.kind === "comment" ? "Commented" : e.detail.kind === "reaction" ? "Reacted" : e.detail.kind === "share" ? "Shared" : "Liked"}
                       <ExternalLink className="h-3 w-3" />
                     </span>
                   )}

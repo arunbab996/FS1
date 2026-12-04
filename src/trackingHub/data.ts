@@ -383,9 +383,9 @@ const POSTS = [
   "shared a demo of their product",
 ];
 
-function engage(actor: TrackedPerson, target: EventTarget, days: number, kind?: "like" | "reaction" | "comment") {
-  const k = kind ?? pick(["like", "like", "reaction", "comment"] as const);
-  const verb = k === "comment" ? "commented on" : k === "reaction" ? "reacted to" : "liked";
+function engage(actor: TrackedPerson, target: EventTarget, days: number, kind?: "like" | "reaction" | "comment" | "share") {
+  const k = kind ?? pick(["like", "like", "reaction", "comment", "share"] as const);
+  const verb = k === "comment" ? "commented on" : k === "reaction" ? "reacted to" : k === "share" ? "shared" : "liked";
   events.push({
     id: nextId(),
     type: "engagement",
