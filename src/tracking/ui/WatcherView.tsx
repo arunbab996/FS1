@@ -1,9 +1,16 @@
-import { Check, ChevronDown, ExternalLink, Search, X } from "lucide-react";
+import { Check, ChevronDown, ExternalLink, Plus, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_RANGE, inRange, rangePhrase, type DateRange } from "../dateRange";
+import { DateFilter } from "./DateFilter";
 import { bucketOf } from "../../trackingHub/selectors";
 import { watcherEvents, type Engagement } from "../scout";
 import { timeAgo } from "../time";
+import { ME } from "../../trackingHub/data";
+import { watchedSets } from "../scout";
+import { useToast } from "../useToast";
+import { addWatched, useWatchlist } from "../watchStore";
 import { Avatar, CompanyTile } from "./common";
+import { WatchToolbar } from "./WatchToolbar";
 
 type Kind = Engagement["detail"]["kind"];
 const DAY = 86_400_000;
@@ -121,7 +128,7 @@ function PersonPicker({ value, onChange }: { value: string; onChange: (id: strin
 }
 
 /** One interaction: on its own, or inside a person's day. */
-function Interaction({ event, actor, nested, onOpenProfile }: { event: Engagement; actor: (typeof ALL)[number]["actor"]; nested?: boolean; onOpenProfile: (personId: string) => void }) {
+function Interaction({ event, actor, nested, onOpenProfile, watching, onWatch }: { event: Engagement; actor: (typeof ALL)[number]["actor"]; nested?: boolean; onOpenProfile: (personId: string) => void; watching: boolean; onWatch: () => void }) {
   const t = event.detail.target;
   return (
     <li className={`flex items-center gap-3 ${nested ? "px-3 py-2.5" : "rounded-xl px-2 py-3 hover:bg-gray-50 dark:hover:bg-neutral-900"}`}>
@@ -155,6 +162,19 @@ function Interaction({ event, actor, nested, onOpenProfile }: { event: Engagemen
       <span title="Demo post link — opens LinkedIn once live data is connected" className="hidden items-center gap-1 text-xs text-gray-400 sm:inline-flex">
         View post <ExternalLink className="h-3 w-3" />
       </span>
+      {t.kind === "person" &&
+        (watching ? (
+          <span className="w-[72px] text-right text-[11px] text-gray-400">In Scout</span>
+        ) : (
+          <button
+            type="button"
+            onClick={onWatch}
+            title={`Add ${t.name} to Scout to see their profile changes`}
+            className="inline-flex w-[72px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+          >
+            <Plus className="h-3 w-3" /> Scout
+          </button>
+        ))}
     </li>
   );
 }
@@ -167,12 +187,25 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
   const [kind, setKind] = useState<Kind | "all">("all");
   const [person, setPerson] = useState("");
   const [notInFs, setNotInFs] = useState(false);
+  const [range, setRange] = useState<DateRange>(DEFAULT_RANGE);
   const [open, setOpen] = useState<Set<string>>(new Set());
+  const [toast, showToast] = useToast();
+  const watchlist = useWatchlist();
+  const sets = watchedSets(watchlist);
+  const interactionProps = (t: Engagement["detail"]["target"]) => ({
+    onOpenProfile,
+    watching: sets.scout.has(t.name.toLowerCase()) || sets.scout.has(`w-t-${t.key}`),
+    onWatch: () => {
+      addWatched([{ id: `w-t-${t.key}`, name: t.name, headline: t.headline, scout: true, watcher: false, list: "From Watcher", owner: ME, country: "", addedAt: new Date().toISOString() }]);
+      showToast(`Added ${t.name} to Scout.`);
+    },
+  });
 
   const shown = ALL.filter(
     ({ event, actor }) =>
-      Date.now() - new Date(event.occurredAt).getTime() < 30 * DAY &&
+      inRange(event.occurredAt, range) &&
       (kind === "all" || event.detail.kind === kind) &&
+      !watchlist.removed.watcher.includes(actor.id) &&
       (!person || actor.id === person) &&
       (!notInFs || !event.detail.target.inFirstSignal),
   );
@@ -194,12 +227,8 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
 
   return (
     <div className="mx-auto max-w-[860px] px-8 pb-16">
-      <div className="flex flex-wrap items-center justify-between gap-3 py-2">
-        <p className="text-sm text-gray-500 dark:text-neutral-400">
-          Watching <span className="font-medium text-gray-900 dark:text-neutral-100">{PEOPLE.length} people</span> on LinkedIn · {shown.length} interactions in the last 30 days
-        </p>
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+      <WatchToolbar mode="watcher" summary={<>on LinkedIn · {shown.length} interactions {rangePhrase(range)}</>} lists={["Crosshair"]} toast={toast} onToast={showToast} />
+      <div className="mt-4 flex flex-wrap items-center gap-1.5">
         {(["all", "like", "reaction", "comment", "share"] as const).map((id) => (
           <button
             key={id}
@@ -218,6 +247,9 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
         >
           Not in FirstSignal
         </button>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <DateFilter value={range} onChange={setRange} />
         <PersonPicker value={person} onChange={setPerson} />
       </div>
 
@@ -226,7 +258,7 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
           <h2 className="text-sm font-medium text-gray-950 dark:text-neutral-50">{bucket}</h2>
           <ul className="mt-2">
             {list.flatMap(([key, rows]) => {
-              if (rows.length < 3) return rows.map((r) => <Interaction key={r.event.id} event={r.event} actor={r.actor} onOpenProfile={onOpenProfile} />);
+              if (rows.length < 3) return rows.map((r) => <Interaction key={r.event.id} event={r.event} actor={r.actor} {...interactionProps(r.event.detail.target)} />);
               const actor = rows[0].actor;
               const expanded = open.has(key);
               const comments = rows.filter((r) => r.event.detail.kind === "comment").length;
@@ -254,7 +286,7 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
                   </button>
                   {expanded && (
                     <ul className="mt-3 ml-[56px] divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-900">
-                      {rows.map((r) => <Interaction key={r.event.id} event={r.event} actor={r.actor} nested onOpenProfile={onOpenProfile} />)}
+                      {rows.map((r) => <Interaction key={r.event.id} event={r.event} actor={r.actor} nested {...interactionProps(r.event.detail.target)} />)}
                     </ul>
                   )}
                 </li>,

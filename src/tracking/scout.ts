@@ -1,5 +1,6 @@
 import { BASE_EVENTS, BASE_PEOPLE } from "../trackingHub/data";
 import { SNAPSHOT_FIELDS, type ProfileSnapshot, type TrackedPerson, type TrackingEvent } from "../trackingHub/types";
+import type { Watchlist } from "./watchStore";
 
 /**
  * Scout and Watcher for Investor Tracking, built on the same demo people and events as Tracking.
@@ -60,3 +61,24 @@ export function watcherEvents(): { event: Engagement; actor: TrackedPerson }[] {
 
 /** Field names as Scout shows them: the About section is the bio. */
 export const FIELD_LABEL = Object.fromEntries(SNAPSHOT_FIELDS.map((f) => [f.key, f.key === "about" ? "Bio" : f.label])) as Record<keyof ProfileSnapshot, string>;
+
+/** The demo people each tab already watches. */
+export const SCOUT_PEOPLE: TrackedPerson[] = [...new Map(scoutChanges().map((c) => [c.person.id, c.person])).values()];
+export const WATCHER_PEOPLE: TrackedPerson[] = [...new Map(watcherEvents().map((e) => [e.actor.id, e.actor])).values()].sort((a, b) => a.name.localeCompare(b.name));
+
+export function listOf(p: TrackedPerson): string {
+  return p.source.type === "passed" ? "Passed signals" : p.source.label;
+}
+
+/** Ids and lower-case names of everyone watched on each tab, to spot duplicates when adding. */
+export function watchedSets(w: Watchlist): { scout: Set<string>; watcher: Set<string> } {
+  const scout = new Set<string>();
+  const watcher = new Set<string>();
+  for (const p of SCOUT_PEOPLE) if (!w.removed.scout.includes(p.id)) [p.id, p.name.toLowerCase()].forEach((k) => scout.add(k));
+  for (const p of WATCHER_PEOPLE) if (!w.removed.watcher.includes(p.id)) [p.id, p.name.toLowerCase()].forEach((k) => watcher.add(k));
+  for (const p of w.added) {
+    if (p.scout) [p.id, p.name.toLowerCase()].forEach((k) => scout.add(k));
+    if (p.watcher) [p.id, p.name.toLowerCase()].forEach((k) => watcher.add(k));
+  }
+  return { scout, watcher };
+}
