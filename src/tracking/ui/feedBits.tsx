@@ -1,0 +1,67 @@
+import type { LucideIcon } from "lucide-react";
+import { SearchX } from "lucide-react";
+import type { ReactNode } from "react";
+import { Avatar } from "./common";
+
+/** An avatar with a small coloured icon in the corner saying what happened (job change, comment...). */
+export function BadgedAvatar({ name, size = 44, icon: Icon, tone, label }: { name: string; size?: number; icon: LucideIcon; tone: string; label: string }) {
+  return (
+    <span className="relative inline-flex shrink-0">
+      <Avatar name={name} size={size} />
+      <span title={label} className={`absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-white dark:ring-neutral-950 ${tone}`}>
+        <Icon className="h-3 w-3" />
+      </span>
+    </span>
+  );
+}
+
+/** Pill filters that show how many items each one holds. */
+export function CountChips<T extends string>({ options, value, onChange }: { options: { id: T; label: string; count: number }[]; value: T; onChange: (id: T) => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {options.map((o) => {
+        const on = value === o.id;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChange(o.id)}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${on ? "bg-gray-950 text-white dark:bg-neutral-100 dark:text-neutral-900" : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"}`}
+          >
+            {o.label}
+            <span className={`tabular-nums ${on ? "text-white/60 dark:text-neutral-900/60" : "text-gray-400 dark:text-neutral-500"}`}>{o.count}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A day of the feed ("Today", "Yesterday"...) as one card with a count. */
+export function DayCard({ title, count, children }: { title: string; count: number; children: ReactNode }) {
+  return (
+    <section className="mt-6">
+      <h2 className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-950 dark:text-neutral-50">
+        {title}
+        <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-500 tabular-nums dark:bg-neutral-800 dark:text-neutral-400">{count}</span>
+      </h2>
+      <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-950">{children}</ul>
+    </section>
+  );
+}
+
+export function EmptyFeed({ text, onClear }: { text: string; onClear: () => void }) {
+  return (
+    <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-gray-200 px-6 py-12 text-center dark:border-neutral-800">
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-neutral-800">
+        <SearchX className="h-5 w-5" />
+      </span>
+      <p className="mt-3 text-sm font-medium text-gray-900 dark:text-neutral-100">{text}</p>
+      <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">Try a wider date range or fewer filters.</p>
+      <button type="button" onClick={onClear} className="mt-4 cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+        Clear filters
+      </button>
+    </div>
+  );
+}
