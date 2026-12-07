@@ -1,5 +1,5 @@
-import { AtSign, ChevronDown, Eye, Link2, Search, UserPen, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { AtSign, Link2, Search, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ME, OWNERS } from "../../trackingHub/data";
 import { parseInput, type ParsedLine } from "../../trackingHub/parseInput";
 import { addWatched, idFor, type WatchMode, type WatchedPerson } from "../watchStore";
@@ -15,13 +15,17 @@ function buttonLabel(ready: ParsedLine[]): string {
   return parts.length ? `Start watching ${parts.join(" + ")}` : "Start watching";
 }
 
+const COUNTRIES = ["Singapore", "Indonesia", "Vietnam", "Philippines", "Thailand", "Malaysia", "India", "Australia", "New Zealand", "United States", "Global"];
+const PROJECT_TYPES = ["Ecosystem", "Lyra"];
+
 function nameFor(line: ParsedLine): string {
   return line.kind === "linkedin" ? line.name : line.kind === "x" ? `@${line.handle}` : line.raw;
 }
 
 /**
- * The quick way to start watching people: paste links or handles, pick Scout and/or Watcher, done.
- * Replaces Scout's Manage Source pages and Watcher's source setup.
+ * The quick way to start watching people: paste links or handles, fill in the same details the
+ * live Scout source dialog asks for (title, owner, country; plus project type for Watcher), done.
+ * Adds to the tab you opened it from.
  */
 export function AddPeopleSheet({
   mode,
@@ -38,12 +42,13 @@ export function AddPeopleSheet({
   onDone: (message: string) => void;
 }) {
   const [text, setText] = useState("");
-  const [scout, setScout] = useState(mode === "scout");
-  const [watcher, setWatcher] = useState(mode === "watcher");
+  const scout = mode === "scout";
+  const watcher = mode === "watcher";
   const [list, setList] = useState("");
-  const [more, setMore] = useState(false);
   const [owner, setOwner] = useState(ME);
   const [country, setCountry] = useState("");
+  const [projectType, setProjectType] = useState("");
+  const [tried, setTried] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -64,11 +69,19 @@ export function AddPeopleSheet({
     return already ? { ok: false, note: `Already watched in ${where}` } : { ok: true, note: where ? `Already in ${where}, adding the rest` : line.kind === "linkedin" ? "LinkedIn profile" : "X account" };
   };
   const ready = parsed.filter((l) => status(l).ok);
-  const nothingPicked = !scout && !watcher;
+  const missing = {
+    title: !list.trim(),
+    owner: !owner,
+    country: !country,
+    projectType: watcher && !projectType,
+  };
+  const incomplete = Object.values(missing).some(Boolean);
 
   function submit() {
+    setTried(true);
+    if (incomplete || ready.length === 0) return;
     const now = new Date().toISOString();
-    const listName = list.trim() || "My watchlist";
+    const listName = list.trim();
     const people: WatchedPerson[] = ready.flatMap((line): WatchedPerson[] => {
       const id = idFor(line);
       if (!id) return [];
@@ -83,15 +96,16 @@ export function AddPeopleSheet({
           list: listName,
           owner,
           country,
+          projectType: watcher ? projectType : undefined,
           addedAt: now,
         },
       ];
     });
     const searches = ready
       .filter((l) => l.kind === "salesnav")
-      .map((l, i) => ({ id: `s-${Date.now()}-${i}`, url: l.raw, list: listName, owner, addedAt: now, scout, watcher }));
+      .map((l, i) => ({ id: `s-${Date.now()}-${i}`, url: l.raw, list: listName, owner, country, projectType: watcher ? projectType : undefined, addedAt: now, scout, watcher }));
     addWatched(people, searches);
-    const where = [scout && "Scout", watcher && "Watcher"].filter(Boolean).join(" and ");
+    const where = scout ? "Scout" : "Watcher";
     onDone(
       [people.length && `Watching ${people.length} ${people.length === 1 ? "person" : "people"} in ${where}`, searches.length && `${searches.length} Sales Navigator ${searches.length === 1 ? "search" : "searches"} saved`]
         .filter(Boolean)
@@ -99,31 +113,16 @@ export function AddPeopleSheet({
     );
   }
 
-  const modeCard = (on: boolean, toggle: () => void, Icon: typeof Eye, title: string, hint: string) => (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-pressed={on}
-      className={`flex flex-1 cursor-pointer gap-3 rounded-xl border p-3 text-left transition-colors ${on ? "border-gray-900 bg-gray-50 dark:border-neutral-200 dark:bg-neutral-900" : "border-gray-200 hover:border-gray-300 dark:border-neutral-800"}`}
-    >
-      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${on ? "bg-gray-950 text-white dark:bg-neutral-100 dark:text-neutral-900" : "bg-gray-100 text-gray-500 dark:bg-neutral-800"}`}>
-        <Icon className="h-4 w-4" />
-      </span>
-      <span>
-        <span className="block text-sm font-medium text-gray-950 dark:text-neutral-50">{title}</span>
-        <span className="block text-xs text-gray-500 dark:text-neutral-400">{hint}</span>
-      </span>
-    </button>
-  );
-
   return (
     <>
       <div className="fixed inset-0 z-40 bg-black/25" onClick={onClose} />
-      <aside role="dialog" aria-label="Add people to watch" className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[520px] flex-col bg-white shadow-2xl dark:bg-neutral-950">
+      <aside role="dialog" aria-label={`Add people to ${scout ? "Scout" : "Watcher"}`} className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[520px] flex-col bg-white shadow-2xl dark:bg-neutral-950">
         <header className="flex items-start justify-between border-b border-gray-100 p-5 dark:border-neutral-800">
           <div>
-            <p className="text-lg font-medium text-gray-950 dark:text-neutral-50">Add people to watch</p>
-            <p className="mt-0.5 text-sm text-gray-500 dark:text-neutral-400">Paste links or handles. We'll work out the rest.</p>
+            <p className="text-lg font-medium text-gray-950 dark:text-neutral-50">Add people to {scout ? "Scout" : "Watcher"}</p>
+            <p className="mt-0.5 text-sm text-gray-500 dark:text-neutral-400">
+              {scout ? "Get told when they change jobs, titles, headlines or bios on LinkedIn and X." : "See who they like, comment on and share on LinkedIn."}
+            </p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="cursor-pointer rounded-md p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-neutral-800">
             <X className="h-4 w-4" />
@@ -167,58 +166,52 @@ export function AddPeopleSheet({
           </div>
 
           <div>
-            <p className="text-sm font-medium text-gray-900 dark:text-neutral-100">2. What to watch</p>
-            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-              {modeCard(scout, () => setScout((v) => !v), UserPen, "Profile changes", "Scout: new jobs, titles, headlines and bios on LinkedIn and X")}
-              {modeCard(watcher, () => setWatcher((v) => !v), Eye, "Engagement", "Watcher: who they like, comment on and share on LinkedIn")}
-            </div>
-            {nothingPicked && <p className="mt-2 text-xs text-rose-600">Pick at least one.</p>}
-          </div>
-
-          <div>
-            <p className="text-sm font-medium text-gray-900 dark:text-neutral-100">
-              3. Add to a list <span className="font-normal text-gray-400">(optional)</span>
-            </p>
-            <input list="watch-lists" value={list} onChange={(e) => setList(e.target.value)} placeholder="e.g. APAC AI researchers" className={`${inputClass} mt-2`} />
-            <datalist id="watch-lists">
-              {lists.map((l) => (
-                <option key={l} value={l} />
-              ))}
-            </datalist>
-            <p className="mt-1 text-xs text-gray-400">Pick one you have, or type a new name. Leave it blank for “My watchlist”.</p>
-          </div>
-
-          <div>
-            <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} className="flex cursor-pointer items-center gap-1 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-neutral-400">
-              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${more ? "rotate-180" : ""}`} />
-              More options · owner {owner === ME ? "you" : owner}
-              {country && ` · ${country}`}
-            </button>
-            {more && (
-              <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                <label className="text-xs font-medium text-gray-500 dark:text-neutral-400">
-                  Owner
-                  <select value={owner} onChange={(e) => setOwner(e.target.value)} className={`${inputClass} mt-1`}>
-                    {OWNERS.map((o) => (
-                      <option key={o}>{o}</option>
+            <p className="text-sm font-medium text-gray-900 dark:text-neutral-100">2. Details</p>
+            <div className="mt-2 grid gap-3 sm:grid-cols-2">
+              <Field label="Title" error={tried && missing.title} className="sm:col-span-2">
+                <input list="watch-lists" value={list} onChange={(e) => setList(e.target.value)} placeholder="e.g. APAC AI researchers" className={inputClass} />
+                <datalist id="watch-lists">
+                  {lists.map((l) => (
+                    <option key={l} value={l} />
+                  ))}
+                </datalist>
+              </Field>
+              <Field label="Owner" error={tried && missing.owner}>
+                <select value={owner} onChange={(e) => setOwner(e.target.value)} className={inputClass}>
+                  {OWNERS.map((o) => (
+                    <option key={o}>{o}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Country" error={tried && missing.country}>
+                <select value={country} onChange={(e) => setCountry(e.target.value)} className={`${inputClass} ${country ? "" : "text-gray-400"}`}>
+                  <option value="">Select a country</option>
+                  {COUNTRIES.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </Field>
+              {watcher && (
+                <Field label="Project type" error={tried && missing.projectType}>
+                  <select value={projectType} onChange={(e) => setProjectType(e.target.value)} className={`${inputClass} ${projectType ? "" : "text-gray-400"}`}>
+                    <option value="">Select a project</option>
+                    {PROJECT_TYPES.map((c) => (
+                      <option key={c}>{c}</option>
                     ))}
                   </select>
-                </label>
-                <label className="text-xs font-medium text-gray-500 dark:text-neutral-400">
-                  Country
-                  <input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Any" className={`${inputClass} mt-1`} />
-                </label>
-              </div>
-            )}
+                </Field>
+              )}
+            </div>
+            <p className="mt-2 text-xs text-gray-400">All fields are required. Pick a title you already use, or type a new one.</p>
           </div>
         </div>
 
         <footer className="flex items-center justify-between gap-3 border-t border-gray-100 p-4 dark:border-neutral-800">
-          <span className="text-xs text-gray-500 dark:text-neutral-400">{parsed.length ? `${ready.length} of ${parsed.length} ready` : "Paste at least one link"}</span>
+          <span className="text-xs text-gray-500 dark:text-neutral-400">{!parsed.length ? "Paste at least one link" : tried && incomplete ? "Fill in all the details" : `${ready.length} of ${parsed.length} ready`}</span>
           <button
             type="button"
             onClick={submit}
-            disabled={ready.length === 0 || nothingPicked}
+            disabled={ready.length === 0}
             className="cursor-pointer rounded-lg bg-gray-950 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-default disabled:opacity-40 dark:bg-neutral-100 dark:text-neutral-900"
           >
             {buttonLabel(ready)}
@@ -226,5 +219,15 @@ export function AddPeopleSheet({
         </footer>
       </aside>
     </>
+  );
+}
+
+function Field({ label, error, className = "", children }: { label: string; error: boolean; className?: string; children: ReactNode }) {
+  return (
+    <label className={`block text-xs font-medium text-gray-500 dark:text-neutral-400 ${className}`}>
+      {label} <span className="text-rose-500">*</span>
+      <div className={`mt-1 rounded-lg ${error ? "ring-1 ring-rose-400" : ""}`}>{children}</div>
+      {error && <span className="mt-1 block text-[11px] font-normal text-rose-600">Required</span>}
+    </label>
   );
 }

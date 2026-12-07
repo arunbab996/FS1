@@ -19,13 +19,15 @@ export interface WatchedPerson {
   list: string;
   owner: string;
   country: string;
+  /** Watcher only: which project this person feeds (e.g. Ecosystem, Lyra). */
+  projectType?: string;
   addedAt: string;
 }
 
 export interface Watchlist {
   added: WatchedPerson[];
   /** Saved Sales Navigator searches: each one brings in its results over time. */
-  searches: { id: string; url: string; list: string; owner: string; addedAt: string; scout: boolean; watcher: boolean }[];
+  searches: { id: string; url: string; list: string; owner: string; country?: string; projectType?: string; addedAt: string; scout: boolean; watcher: boolean }[];
   /** Demo people you've stopped watching, per tab. */
   removed: { scout: string[]; watcher: string[] };
 }

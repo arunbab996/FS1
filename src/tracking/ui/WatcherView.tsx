@@ -167,10 +167,10 @@ function Interaction({ event, actor, nested, onOpenProfile, watching, onWatch }:
           <button
             type="button"
             onClick={onWatch}
-            title={`Watch ${t.name}'s profile changes in Scout`}
+            title={`Add ${t.name} to Scout to see their profile changes`}
             className="inline-flex w-[72px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
           >
-            <Plus className="h-3 w-3" /> Watch
+            <Plus className="h-3 w-3" /> Scout
           </button>
         ))}
     </li>
@@ -194,7 +194,7 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
     watching: sets.scout.has(t.name.toLowerCase()) || sets.scout.has(`w-t-${t.key}`),
     onWatch: () => {
       addWatched([{ id: `w-t-${t.key}`, name: t.name, headline: t.headline, scout: true, watcher: false, list: "From Watcher", owner: ME, country: "", addedAt: new Date().toISOString() }]);
-      showToast(`Watching ${t.name}'s profile in Scout.`);
+      showToast(`Added ${t.name} to Scout.`);
     },
   });
 
