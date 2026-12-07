@@ -1,8 +1,8 @@
-import { Activity, Check, ChevronDown, ExternalLink, Heart, MessageSquare, Plus, Repeat2, Search, ThumbsUp, X, type LucideIcon } from "lucide-react";
+import { Activity, Check, ChevronDown, ExternalLink, Heart, MessageSquare, Plus, Repeat2, Search, Sparkles, ThumbsUp, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_RANGE, inRange, rangePhrase, type DateRange } from "../dateRange";
 import { DateFilter } from "./DateFilter";
-import { BadgedAvatar, CountChips, DayCard, EmptyFeed } from "./feedBits";
+import { BadgedAvatar, CountChips, DayCard, EmptyFeed, Highlights, StickyFilters, highlightCard } from "./feedBits";
 import { bucketOf } from "../../trackingHub/selectors";
 import { watcherEvents, type Engagement } from "../scout";
 import { timeAgo } from "../time";
@@ -225,6 +225,17 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
       (!notInFs || !event.detail.target.inFirstSignal),
   );
   const shown = base.filter(({ event }) => kind === "all" || event.detail.kind === kind);
+  // People (not companies) the watched group engages with most: more distinct watchers first.
+  const byTarget = new Map<string, { target: Engagement["detail"]["target"]; actors: (typeof ALL)[number]["actor"][]; count: number }>();
+  for (const { event, actor } of shown) {
+    const t = event.detail.target;
+    if (t.kind !== "person") continue;
+    const entry = byTarget.get(t.key) ?? { target: t, actors: [], count: 0 };
+    entry.count += 1;
+    if (!entry.actors.some((a) => a.id === actor.id)) entry.actors.push(actor);
+    byTarget.set(t.key, entry);
+  }
+  const attention = [...byTarget.values()].filter((e) => e.count >= 2).sort((a, b) => b.actors.length - a.actors.length || b.count - a.count).slice(0, 3);
   const chips = (["all", "like", "reaction", "comment", "share"] as const).map((id) => ({
     id,
     label: FILTER_LABEL[id],
@@ -255,21 +266,72 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
   return (
     <div className="mx-auto max-w-[1120px] px-10 pb-16">
       <WatchToolbar mode="watcher" summary={<>on LinkedIn · {shown.length} interactions {rangePhrase(range)}</>} lists={["Crosshair"]} toast={toast} onToast={showToast} />
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <CountChips options={chips} value={kind} onChange={setKind} />
-        <DateFilter value={range} onChange={setRange} />
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <PersonPicker value={person} onChange={setPerson} />
-        <button
-          type="button"
-          onClick={() => setNotInFs((v) => !v)}
-          aria-pressed={notInFs}
-          className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium ${notInFs ? "bg-amber-500 text-white" : "border border-amber-200 text-amber-700 hover:bg-amber-50 dark:border-amber-500/30 dark:text-amber-300"}`}
-        >
-          Not in FirstSignal
-        </button>
-      </div>
+      {attention.length > 0 && (
+        <Highlights icon={Sparkles} title="Getting attention" hint="who the people you watch engage with most">
+          {attention.map(({ target: t, actors, count }) => {
+            const props = interactionProps(t);
+            return (
+              <div key={t.key} className={highlightCard}>
+                <div className="flex items-center gap-3">
+                  <Avatar name={t.name} size={40} />
+                  <div className="min-w-0">
+                    {t.fsPersonId ? (
+                      <button type="button" onClick={() => onOpenProfile(t.fsPersonId!)} className="block max-w-full cursor-pointer truncate text-left text-sm font-medium text-gray-950 hover:underline dark:text-neutral-50">
+                        {t.name}
+                      </button>
+                    ) : (
+                      <p className="truncate text-sm font-medium text-gray-950 dark:text-neutral-50">{t.name}</p>
+                    )}
+                    <p className="truncate text-xs text-gray-500 dark:text-neutral-400">{t.headline}</p>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center gap-2">
+                  <span className="flex">
+                    {actors.slice(0, 4).map((a) => (
+                      <span key={a.id} title={a.name} className="-ml-1.5 rounded-full ring-2 ring-white first:ml-0 dark:ring-neutral-950">
+                        <Avatar name={a.name} size={22} />
+                      </span>
+                    ))}
+                  </span>
+                  <p className="text-xs text-gray-600 dark:text-neutral-300">
+                    {actors.length === 1 ? actors[0].name.split(" ")[0] : `${actors.length} people you watch`} · {count} {count === 1 ? "interaction" : "interactions"}
+                  </p>
+                </div>
+                <div className="mt-auto flex items-center gap-2 pt-3">
+                  {props.watching ? (
+                    <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-neutral-400">
+                      <Check className="h-3 w-3" /> In Scout
+                    </span>
+                  ) : (
+                    <button type="button" onClick={props.onWatch} className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-gray-950 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-800 dark:bg-neutral-100 dark:text-neutral-900">
+                      <Plus className="h-3 w-3" /> Scout
+                    </button>
+                  )}
+                  {!t.inFirstSignal && <span className="ml-auto text-[11px] font-medium text-amber-600 dark:text-amber-400">Not in FirstSignal</span>}
+                </div>
+              </div>
+            );
+          })}
+        </Highlights>
+      )}
+
+      <StickyFilters>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <CountChips options={chips} value={kind} onChange={setKind} />
+          <DateFilter value={range} onChange={setRange} />
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <PersonPicker value={person} onChange={setPerson} />
+          <button
+            type="button"
+            onClick={() => setNotInFs((v) => !v)}
+            aria-pressed={notInFs}
+            className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium ${notInFs ? "bg-amber-500 text-white" : "border border-amber-200 text-amber-700 hover:bg-amber-50 dark:border-amber-500/30 dark:text-amber-300"}`}
+          >
+            Not in FirstSignal
+          </button>
+        </div>
+      </StickyFilters>
 
       {buckets.map(([bucket, list]) => (
         <DayCard key={bucket} title={bucket} count={list.reduce((n, [, rows]) => n + rows.length, 0)}>

@@ -1,8 +1,8 @@
-import { ArrowRight, Briefcase, ChevronRight, FileText, Globe, Heading, Search, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, Briefcase, ChevronRight, FileText, Globe, Heading, Rocket, Search, Sparkles, X, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DEFAULT_RANGE, inRange, rangePhrase, type DateRange } from "../dateRange";
 import { DateFilter } from "./DateFilter";
-import { BadgedAvatar, CountChips, DayCard, EmptyFeed } from "./feedBits";
+import { BadgedAvatar, CountChips, DayCard, EmptyFeed, Highlights, StickyFilters, highlightCard } from "./feedBits";
 import { LinkedinIcon } from "../../components/icons/LinkedinIcon";
 import { TwitterIcon } from "../../components/icons/TwitterIcon";
 import { bucketOf } from "../../trackingHub/selectors";
@@ -26,6 +26,9 @@ const LOOK: Record<ScoutCategory, { icon: LucideIcon; tone: string }> = {
   bio: { icon: FileText, tone: "bg-violet-500 text-white" },
   website: { icon: Globe, tone: "bg-amber-500 text-white" },
 };
+
+/** Started a company or went stealth: the changes we most want to catch early. */
+const isFounderSignal = (c: ScoutChange) => c.event.subtype === "started_company" || c.event.subtype === "stealth_or_exploring";
 
 /** One line of before → after for the change that matters most (bios are too long to preview). */
 function preview(c: ScoutChange): { before: string; after: string } | null {
@@ -56,6 +59,7 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
       (!q || c.person.name.toLowerCase().includes(q)),
   );
   const shown = base.filter((c) => category === "all" || c.category === category);
+  const standouts = category === "all" || category === "job" ? base.filter(isFounderSignal).slice(0, 3) : [];
   const buckets: [string, ScoutChange[]][] = [];
   for (const c of shown) {
     const b = bucketOf(c.event.occurredAt);
@@ -78,22 +82,58 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
   return (
     <div className="mx-auto max-w-[1120px] px-10 pb-16">
       <WatchToolbar mode="scout" summary={<>on LinkedIn and X · {shown.length} changes {rangePhrase(range)}</>} lists={LISTS} toast={toast} onToast={showToast} />
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <CountChips options={chips} value={category} onChange={setCategory} />
-        <DateFilter value={range} onChange={setRange} />
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm focus-within:border-gray-400 dark:border-neutral-700 dark:bg-neutral-900">
-          <Search className="h-3.5 w-3.5 text-gray-400" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people" className="w-44 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-neutral-100" />
-        </label>
-        <select value={list} onChange={(e) => setList(e.target.value)} aria-label="Filter by list" className="max-w-[240px] rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm text-gray-700 outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
-          <option value="">All lists</option>
-          {LISTS.map((l) => (
-            <option key={l}>{l}</option>
+      {standouts.length > 0 && (
+        <Highlights icon={Sparkles} title="Worth a look" hint="started a company or went stealth">
+          {standouts.map((c) => (
+            <div key={c.event.id} className={highlightCard}>
+              <div className="flex items-center gap-3">
+                <BadgedAvatar name={c.person.name} size={40} icon={Rocket} tone="bg-emerald-500 text-white" label="Founder signal" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-gray-950 dark:text-neutral-50">{c.person.name}</p>
+                  <p className="truncate text-xs text-gray-500 dark:text-neutral-400">
+                    {c.person.location} · {timeAgo(c.event.occurredAt)} ago
+                  </p>
+                </div>
+              </div>
+              <p className="mt-3 line-clamp-2 text-sm text-gray-700 dark:text-neutral-300">
+                <Rich text={c.summary} />
+              </p>
+              <p className="mt-1 truncate text-xs text-gray-400 dark:text-neutral-500">Was {preview(c)?.before ?? "—"}</p>
+              <div className="mt-auto flex items-center gap-2 pt-3">
+                <button type="button" onClick={() => setLog(c)} className="cursor-pointer rounded-lg bg-gray-950 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-800 dark:bg-neutral-100 dark:text-neutral-900">
+                  View changes
+                </button>
+                {c.person.fsPersonId ? (
+                  <button type="button" onClick={() => onOpenProfile(c.person.fsPersonId!)} className="cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+                    Open profile
+                  </button>
+                ) : (
+                  <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">Not in FirstSignal</span>
+                )}
+              </div>
+            </div>
           ))}
-        </select>
-      </div>
+        </Highlights>
+      )}
+
+      <StickyFilters>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <CountChips options={chips} value={category} onChange={setCategory} />
+          <DateFilter value={range} onChange={setRange} />
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm focus-within:border-gray-400 dark:border-neutral-700 dark:bg-neutral-900">
+            <Search className="h-3.5 w-3.5 text-gray-400" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people" className="w-44 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-neutral-100" />
+          </label>
+          <select value={list} onChange={(e) => setList(e.target.value)} aria-label="Filter by list" className="max-w-[240px] rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm text-gray-700 outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+            <option value="">All lists</option>
+            {LISTS.map((l) => (
+              <option key={l}>{l}</option>
+            ))}
+          </select>
+        </div>
+      </StickyFilters>
 
       {buckets.map(([bucket, rows]) => (
         <DayCard key={bucket} title={bucket} count={rows.length}>
@@ -115,6 +155,11 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
                     </p>
                   )}
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    {isFounderSignal(c) && (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                        <Rocket className="h-2.5 w-2.5" /> Founder signal
+                      </span>
+                    )}
                     <span className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
                       {c.platform === "X" ? <TwitterIcon className="h-2.5 w-2.5" /> : <LinkedinIcon className="h-2.5 w-2.5" />}
                       {c.platform}

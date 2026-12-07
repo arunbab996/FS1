@@ -64,7 +64,7 @@ export function InvestorTrackingView() {
         </div>
       </header>
 
-      <div className="relative min-h-0 flex-1 overflow-y-auto">
+      <div key={screen} className="relative min-h-0 flex-1 overflow-y-auto">
         {screen === "activity" ? (
           <ActivityFeed onOpenProfile={openProfile} onManage={() => setScreen("investors")} />
         ) : screen === "scout" ? (
