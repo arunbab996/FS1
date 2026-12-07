@@ -21,13 +21,18 @@ export interface WatchedPerson {
   country: string;
   /** Watcher only: which project this person feeds (e.g. Ecosystem, Lyra). */
   projectType?: string;
+  /** Scout on LinkedIn: optional primary person and company this source is about. */
+  primaryPerson?: string;
+  primaryCompany?: string;
+  /** Watcher: where this person comes from, e.g. "Square Peg, Lightspeed". */
+  origin?: string;
   addedAt: string;
 }
 
 export interface Watchlist {
   added: WatchedPerson[];
   /** Saved Sales Navigator searches: each one brings in its results over time. */
-  searches: { id: string; url: string; list: string; owner: string; country?: string; projectType?: string; addedAt: string; scout: boolean; watcher: boolean }[];
+  searches: { id: string; url: string; list: string; owner: string; country?: string; projectType?: string; primaryPerson?: string; primaryCompany?: string; addedAt: string; scout: boolean; watcher: boolean }[];
   /** Demo people you've stopped watching, per tab. */
   removed: { scout: string[]; watcher: string[] };
 }
