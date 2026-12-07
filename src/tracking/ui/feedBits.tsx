@@ -65,3 +65,25 @@ export function EmptyFeed({ text, onClear }: { text: string; onClear: () => void
     </div>
   );
 }
+
+/** A short row of standout cards above the feed ("Worth a look", "Getting attention"). */
+export function Highlights({ icon: Icon, title, hint, children }: { icon: LucideIcon; title: string; hint: string; children: ReactNode }) {
+  return (
+    <section className="mt-6">
+      <h2 className="flex items-center gap-1.5 text-sm font-medium text-gray-950 dark:text-neutral-50">
+        <Icon className="h-4 w-4 text-violet-500" />
+        {title}
+        <span className="font-normal text-gray-400 dark:text-neutral-500">· {hint}</span>
+      </h2>
+      <div className="mt-2 grid gap-3 md:grid-cols-3">{children}</div>
+    </section>
+  );
+}
+
+export const highlightCard =
+  "flex flex-col rounded-2xl border border-gray-200 bg-gradient-to-b from-violet-50/60 to-white p-4 dark:border-neutral-800 dark:from-violet-500/[0.07] dark:to-neutral-950";
+
+/** Keeps the filters in view while the feed scrolls. */
+export function StickyFilters({ children }: { children: ReactNode }) {
+  return <div className="sticky top-0 z-20 -mx-3 mt-3 bg-white/85 px-3 pt-1 pb-3 backdrop-blur dark:bg-neutral-950/85">{children}</div>;
+}
