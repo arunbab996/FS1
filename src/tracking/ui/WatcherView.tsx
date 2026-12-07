@@ -1,7 +1,8 @@
-import { Check, ChevronDown, ExternalLink, Plus, Search, X } from "lucide-react";
+import { Activity, Check, ChevronDown, ExternalLink, Heart, MessageSquare, Plus, Repeat2, Search, ThumbsUp, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_RANGE, inRange, rangePhrase, type DateRange } from "../dateRange";
 import { DateFilter } from "./DateFilter";
+import { BadgedAvatar, CountChips, DayCard, EmptyFeed } from "./feedBits";
 import { bucketOf } from "../../trackingHub/selectors";
 import { watcherEvents, type Engagement } from "../scout";
 import { timeAgo } from "../time";
@@ -19,6 +20,14 @@ const PEOPLE = [...new Map(ALL.map((e) => [e.actor.id, e.actor])).values()].sort
 
 const VERB: Record<Kind, string> = { like: "liked", reaction: "reacted to", comment: "commented on", share: "shared" };
 const KIND_LABEL: Record<Kind, string> = { like: "Liked", reaction: "Reacted to", comment: "Commented on", share: "Shared" };
+/** Icon and colour for each kind of interaction. */
+const KIND_LOOK: Record<Kind, { icon: LucideIcon; tone: string; text: string }> = {
+  like: { icon: ThumbsUp, tone: "bg-sky-500 text-white", text: "text-sky-500" },
+  reaction: { icon: Heart, tone: "bg-rose-500 text-white", text: "text-rose-500" },
+  comment: { icon: MessageSquare, tone: "bg-emerald-500 text-white", text: "text-emerald-500" },
+  share: { icon: Repeat2, tone: "bg-violet-500 text-white", text: "text-violet-500" },
+};
+const PLURAL: Record<Kind, [string, string]> = { like: ["like", "likes"], reaction: ["reaction", "reactions"], comment: ["comment", "comments"], share: ["share", "shares"] };
 const FILTER_LABEL: Record<Kind | "all", string> = { all: "All", like: "Likes", reaction: "Reactions", comment: "Comments", share: "Shares" };
 
 function dayKey(iso: string) {
@@ -130,14 +139,16 @@ function PersonPicker({ value, onChange }: { value: string; onChange: (id: strin
 /** One interaction: on its own, or inside a person's day. */
 function Interaction({ event, actor, nested, onOpenProfile, watching, onWatch }: { event: Engagement; actor: (typeof ALL)[number]["actor"]; nested?: boolean; onOpenProfile: (personId: string) => void; watching: boolean; onWatch: () => void }) {
   const t = event.detail.target;
+  const look = KIND_LOOK[event.detail.kind];
   return (
-    <li className={`flex items-center gap-3 ${nested ? "px-3 py-2.5" : "rounded-xl px-2 py-3 hover:bg-gray-50 dark:hover:bg-neutral-900"}`}>
-      {!nested && <Avatar name={actor.name} size={44} />}
+    <li className={`flex items-center gap-4 ${nested ? "px-4 py-3" : "px-4 py-3.5 hover:bg-gray-50 dark:hover:bg-neutral-900"}`}>
+      {!nested && <BadgedAvatar name={actor.name} icon={look.icon} tone={look.tone} label={KIND_LABEL[event.detail.kind]} />}
       {nested && (t.kind === "company" ? <CompanyTile name={t.name} size={32} /> : <Avatar name={t.name} size={32} />)}
       <div className="min-w-0 flex-1">
         <p className="text-sm leading-snug text-gray-700 dark:text-neutral-300">
           {nested ? (
             <>
+              <look.icon className={`mr-1 inline h-3.5 w-3.5 align-[-2px] ${look.text}`} />
               <span className="font-medium text-gray-950 dark:text-neutral-50">{KIND_LABEL[event.detail.kind]}</span> a post by{" "}
             </>
           ) : (
@@ -154,27 +165,32 @@ function Interaction({ event, actor, nested, onOpenProfile, watching, onWatch }:
           )}
           {!nested && <span className="text-gray-400 dark:text-neutral-500"> · {timeAgo(event.occurredAt)}</span>}
         </p>
-        <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-neutral-400">
-          {t.headline}
-          {event.detail.kind === "comment" ? ` · “${event.detail.postSnippet}”` : ""}
-        </p>
+        <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-neutral-400">{t.headline}</p>
+        {event.detail.kind === "comment" && (
+          <p className="mt-1.5 line-clamp-2 border-l-2 border-emerald-300 pl-2.5 text-xs text-gray-600 italic dark:border-emerald-500/50 dark:text-neutral-300">“{event.detail.postSnippet}”</p>
+        )}
       </div>
       <span title="Demo post link — opens LinkedIn once live data is connected" className="hidden items-center gap-1 text-xs text-gray-400 sm:inline-flex">
         View post <ExternalLink className="h-3 w-3" />
       </span>
-      {t.kind === "person" &&
-        (watching ? (
-          <span className="w-[72px] text-right text-[11px] text-gray-400">In Scout</span>
+      {t.kind === "person" ? (
+        watching ? (
+          <span className="inline-flex w-[76px] items-center justify-end gap-1 text-[11px] text-gray-400">
+            <Check className="h-3 w-3" /> In Scout
+          </span>
         ) : (
           <button
             type="button"
             onClick={onWatch}
             title={`Add ${t.name} to Scout to see their profile changes`}
-            className="inline-flex w-[72px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            className="inline-flex w-[76px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
           >
             <Plus className="h-3 w-3" /> Scout
           </button>
-        ))}
+        )
+      ) : (
+        <span className="w-[76px]" />
+      )}
     </li>
   );
 }
@@ -201,14 +217,25 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
     },
   });
 
-  const shown = ALL.filter(
+  const base = ALL.filter(
     ({ event, actor }) =>
       inRange(event.occurredAt, range) &&
-      (kind === "all" || event.detail.kind === kind) &&
       !watchlist.removed.watcher.includes(actor.id) &&
       (!person || actor.id === person) &&
       (!notInFs || !event.detail.target.inFirstSignal),
   );
+  const shown = base.filter(({ event }) => kind === "all" || event.detail.kind === kind);
+  const chips = (["all", "like", "reaction", "comment", "share"] as const).map((id) => ({
+    id,
+    label: FILTER_LABEL[id],
+    count: id === "all" ? base.length : base.filter((r) => r.event.detail.kind === id).length,
+  }));
+  const clear = () => {
+    setKind("all");
+    setPerson("");
+    setNotInFs(false);
+    setRange(DEFAULT_RANGE);
+  };
 
   // One group per monitored person per day.
   const groups = new Map<string, typeof shown>();
@@ -228,17 +255,12 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
   return (
     <div className="mx-auto max-w-[1120px] px-10 pb-16">
       <WatchToolbar mode="watcher" summary={<>on LinkedIn · {shown.length} interactions {rangePhrase(range)}</>} lists={["Crosshair"]} toast={toast} onToast={showToast} />
-      <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        {(["all", "like", "reaction", "comment", "share"] as const).map((id) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setKind(id)}
-            className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium ${kind === id ? "bg-gray-950 text-white dark:bg-neutral-100 dark:text-neutral-900" : "border border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"}`}
-          >
-            {FILTER_LABEL[id]}
-          </button>
-        ))}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <CountChips options={chips} value={kind} onChange={setKind} />
+        <DateFilter value={range} onChange={setRange} />
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <PersonPicker value={person} onChange={setPerson} />
         <button
           type="button"
           onClick={() => setNotInFs((v) => !v)}
@@ -248,54 +270,62 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
           Not in FirstSignal
         </button>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <DateFilter value={range} onChange={setRange} />
-        <PersonPicker value={person} onChange={setPerson} />
-      </div>
 
       {buckets.map(([bucket, list]) => (
-        <section key={bucket} className="mt-8">
-          <h2 className="text-sm font-medium text-gray-950 dark:text-neutral-50">{bucket}</h2>
-          <ul className="mt-2">
-            {list.flatMap(([key, rows]) => {
-              if (rows.length < 3) return rows.map((r) => <Interaction key={r.event.id} event={r.event} actor={r.actor} {...interactionProps(r.event.detail.target)} />);
-              const actor = rows[0].actor;
-              const expanded = open.has(key);
-              const comments = rows.filter((r) => r.event.detail.kind === "comment").length;
-              return [
-                <li key={key} className="rounded-xl px-2 py-3 hover:bg-gray-50 dark:hover:bg-neutral-900">
-                  <button
-                    type="button"
-                    aria-expanded={expanded}
-                    onClick={() => setOpen((prev) => { const next = new Set(prev); if (next.has(key)) next.delete(key); else next.add(key); return next; })}
-                    className="flex w-full cursor-pointer items-center gap-3 text-left"
-                  >
-                    <Avatar name={actor.name} size={44} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm text-gray-700 dark:text-neutral-300">
-                        <span className="font-medium text-gray-950 dark:text-neutral-50">{actor.name}</span> interacted with {rows.length} posts {dayWord(rows[0].event.occurredAt)}
-                        <span className="text-gray-400 dark:text-neutral-500"> · {timeAgo(rows[0].event.occurredAt)}</span>
-                      </span>
-                      <span className="mt-1 flex flex-wrap gap-1.5">
-                        {comments > 0 && <span className="rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">{comments} {comments === 1 ? "comment" : "comments"}</span>}
-                        
-                        <span className="truncate text-xs text-gray-500 dark:text-neutral-400">{actor.headline}</span>
-                      </span>
+        <DayCard key={bucket} title={bucket} count={list.reduce((n, [, rows]) => n + rows.length, 0)}>
+          {list.flatMap(([key, rows]) => {
+            if (rows.length < 3) return rows.map((r) => <Interaction key={r.event.id} event={r.event} actor={r.actor} {...interactionProps(r.event.detail.target)} />);
+            const actor = rows[0].actor;
+            const expanded = open.has(key);
+            const byKind = (Object.keys(KIND_LOOK) as Kind[]).map((k) => [k, rows.filter((r) => r.event.detail.kind === k).length] as const).filter(([, n]) => n > 0);
+            const targets = [...new Map(rows.map((r) => [r.event.detail.target.name, r.event.detail.target])).values()];
+            return [
+              <li key={key} className={expanded ? "bg-gray-50/60 dark:bg-neutral-900/50" : ""}>
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={() => setOpen((prev) => { const next = new Set(prev); if (next.has(key)) next.delete(key); else next.add(key); return next; })}
+                  className="flex w-full cursor-pointer items-center gap-4 px-4 py-3.5 text-left hover:bg-gray-50 dark:hover:bg-neutral-900"
+                >
+                  <BadgedAvatar name={actor.name} icon={Activity} tone="bg-gray-900 text-white dark:bg-neutral-100 dark:text-neutral-900" label="Busy day" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm text-gray-700 dark:text-neutral-300">
+                      <span className="font-medium text-gray-950 dark:text-neutral-50">{actor.name}</span> interacted with {rows.length} posts {dayWord(rows[0].event.occurredAt)}
+                      <span className="text-gray-400 dark:text-neutral-500"> · {timeAgo(rows[0].event.occurredAt)}</span>
                     </span>
-                    <ChevronDown className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${expanded ? "rotate-180" : ""}`} />
-                  </button>
-                  {expanded && (
-                    <ul className="mt-3 ml-[56px] divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-900">
-                      {rows.map((r) => <Interaction key={r.event.id} event={r.event} actor={r.actor} nested {...interactionProps(r.event.detail.target)} />)}
-                    </ul>
-                  )}
-                </li>,
-              ];
-            })}
-          </ul>
-        </section>
+                    <span className="mt-0.5 block truncate text-xs text-gray-500 dark:text-neutral-400">{actor.headline}</span>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      {byKind.map(([k, n]) => {
+                        const L = KIND_LOOK[k];
+                        return (
+                          <span key={k} className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
+                            <L.icon className={`h-3 w-3 ${L.text}`} /> {n} {PLURAL[k][n === 1 ? 0 : 1]}
+                          </span>
+                        );
+                      })}
+                    </span>
+                  </span>
+                  <span className="hidden items-center sm:flex" title={targets.map((t) => t.name).join(", ")}>
+                    {targets.slice(0, 4).map((t) => (
+                      <span key={t.name} className="-ml-2 rounded-full ring-2 ring-white first:ml-0 dark:ring-neutral-950">
+                        <Avatar name={t.name} size={26} />
+                      </span>
+                    ))}
+                    {targets.length > 4 && <span className="ml-1.5 text-[11px] text-gray-500 dark:text-neutral-400">+{targets.length - 4}</span>}
+                  </span>
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${expanded ? "rotate-180" : ""}`} />
+                </button>
+                {expanded && (
+                  <ul className="mx-4 mb-4 ml-[76px] divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-950">
+                    {rows.map((r) => <Interaction key={r.event.id} event={r.event} actor={r.actor} nested {...interactionProps(r.event.detail.target)} />)}
+                  </ul>
+                )}
+              </li>,
+            ];
+          })}
+        </DayCard>
       ))}
-      {shown.length === 0 && <p className="mt-10 text-center text-sm text-gray-500 dark:text-neutral-400">No interactions match these filters.</p>}
+      {shown.length === 0 && <EmptyFeed text="No interactions match these filters." onClear={clear} />}
       <p className="mt-10 text-xs text-gray-400 dark:text-neutral-500">Demo data, invented for the prototype.</p>
     </div>
   );
