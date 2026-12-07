@@ -45,7 +45,7 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] px-8 pb-16">
+    <div className="mx-auto max-w-[1120px] px-10 pb-16">
       <WatchToolbar mode="scout" summary={<>on LinkedIn and X · {shown.length} changes {rangePhrase(range)}</>} lists={LISTS} toast={toast} onToast={showToast} />
       <div className="mt-4 space-y-3">
         <div className="flex flex-wrap items-center gap-1.5">

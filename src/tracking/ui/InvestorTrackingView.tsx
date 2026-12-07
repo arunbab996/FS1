@@ -31,7 +31,7 @@ export function InvestorTrackingView() {
   return (
     <main className="relative flex min-h-0 flex-1 flex-col bg-white dark:bg-neutral-950">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(60%_100%_at_15%_0%,rgba(147,197,253,0.18),transparent),radial-gradient(50%_100%_at_85%_0%,rgba(253,186,116,0.14),transparent)]" />
-      <header className="relative mx-auto flex w-full max-w-[1440px] shrink-0 flex-wrap items-center justify-between gap-4 px-8 pt-8 pb-4">
+      <header className="relative mx-auto flex w-full max-w-[1120px] shrink-0 flex-wrap items-center justify-between gap-4 px-10 pt-8 pb-4">
         <div>
           <h1 className="text-[26px] font-medium tracking-tight text-gray-950 dark:text-neutral-50">Investor Tracking</h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-neutral-400">Follow what investors do on X, profile changes on LinkedIn and X, who people engage with on LinkedIn, and what firms announce.</p>
