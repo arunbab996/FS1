@@ -7,7 +7,10 @@ import { SNAPSHOT_FIELDS } from "../../trackingHub/types";
 import { Rich } from "../../trackingHub/ui/shared";
 import { CATEGORY_LABEL, FIELD_LABEL, scoutChanges, type ScoutCategory, type ScoutChange } from "../scout";
 import { timeAgo } from "../time";
+import { useToast } from "../useToast";
+import { useWatchlist } from "../watchStore";
 import { Avatar } from "./common";
+import { WatchToolbar } from "./WatchToolbar";
 
 const DAY = 86_400_000;
 const CHANGES = scoutChanges();
@@ -19,10 +22,13 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
   const [list, setList] = useState("");
   const [query, setQuery] = useState("");
   const [log, setLog] = useState<ScoutChange | null>(null);
+  const [toast, showToast] = useToast();
+  const watchlist = useWatchlist();
   const q = query.trim().toLowerCase();
 
   const shown = CHANGES.filter(
     (c) =>
+      !watchlist.removed.scout.includes(c.person.id) &&
       Date.now() - new Date(c.event.occurredAt).getTime() < 30 * DAY &&
       (category === "all" || c.category === category) &&
       (!list || (c.person.source.type === "passed" ? "Passed signals" : c.person.source.label) === list) &&
@@ -35,34 +41,31 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
     if (last && last[0] === b) last[1].push(c);
     else buckets.push([b, [c]]);
   }
-  const people = new Set(CHANGES.map((c) => c.person.id)).size;
 
   return (
     <div className="mx-auto max-w-[860px] px-8 pb-16">
-      <div className="flex flex-wrap items-center justify-between gap-3 py-2">
-        <p className="text-sm text-gray-500 dark:text-neutral-400">
-          Watching <span className="font-medium text-gray-900 dark:text-neutral-100">{people} profiles</span> on LinkedIn and X · {shown.length} changes in the last 30 days
-        </p>
+      <WatchToolbar mode="scout" summary={<>on LinkedIn and X · {shown.length} changes in the last 30 days</>} lists={LISTS} toast={toast} onToast={showToast} />
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(["all", "job", "headline", "bio", "website"] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setCategory(id)}
+              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium ${category === id ? "bg-gray-950 text-white dark:bg-neutral-100 dark:text-neutral-900" : "border border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"}`}
+            >
+              {id === "all" ? "All" : id === "job" ? "Job changes" : CATEGORY_LABEL[id]}
+            </button>
+          ))}
+          <select value={list} onChange={(e) => setList(e.target.value)} aria-label="Filter by list" className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs text-gray-700 outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+            <option value="">All lists</option>
+            {LISTS.map((l) => <option key={l}>{l}</option>)}
+          </select>
+        </div>
         <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm focus-within:border-gray-400 dark:border-neutral-700 dark:bg-neutral-900">
           <Search className="h-3.5 w-3.5 text-gray-400" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people" className="w-40 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-neutral-100" />
         </label>
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {(["all", "job", "headline", "bio", "website"] as const).map((id) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setCategory(id)}
-            className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium ${category === id ? "bg-gray-950 text-white dark:bg-neutral-100 dark:text-neutral-900" : "border border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"}`}
-          >
-            {id === "all" ? "All" : id === "job" ? "Job changes" : CATEGORY_LABEL[id]}
-          </button>
-        ))}
-        <select value={list} onChange={(e) => setList(e.target.value)} aria-label="Filter by list" className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs text-gray-700 outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
-          <option value="">All lists</option>
-          {LISTS.map((l) => <option key={l}>{l}</option>)}
-        </select>
       </div>
 
       {buckets.map(([bucket, list]) => (
