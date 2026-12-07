@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AGENT_NAME } from "../associate/brand";
 import { navItems, type NavView } from "../data/nav";
 import { CURRENT_USER_NAME, useCurrentUserAvatarUrl } from "../utils/currentUser";
+import { setShowHighlights, useShowHighlights } from "../tracking/highlightsFlag";
 
 function MiniToggle({ checked, onChange }: { checked: boolean; onChange: () => void }) {
   return (
@@ -56,6 +57,7 @@ export function Sidebar({
   onToggleShowTracking: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const showHighlights = useShowHighlights();
   const menuRef = useRef<HTMLDivElement>(null);
   const [avatarUrl] = useCurrentUserAvatarUrl();
 
@@ -207,6 +209,12 @@ export function Sidebar({
                 Show Tracking (preview)
               </span>
               <MiniToggle checked={showTracking} onChange={onToggleShowTracking} />
+            </label>
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-1 py-1.5">
+              <span className="text-sm text-gray-700 dark:text-neutral-200">
+                Show highlights in Scout and Watcher (demo)
+              </span>
+              <MiniToggle checked={showHighlights} onChange={() => setShowHighlights(!showHighlights)} />
             </label>
           </div>
         )}
