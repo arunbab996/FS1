@@ -87,7 +87,7 @@ export function ActivityFeed({ onOpenProfile, onManage }: { onOpenProfile: (pers
   }
 
   return (
-    <div className="mx-auto max-w-[860px] px-8 pb-16">
+    <div className="mx-auto max-w-[1440px] px-8 pb-16">
       <div className="flex flex-wrap items-center justify-between gap-3 py-2">
         <p className="text-sm text-gray-500 dark:text-neutral-400">
           Tracking <span className="font-medium text-gray-900 dark:text-neutral-100">{tracked.size} investors</span> at {firmCount} {firmCount === 1 ? "firm" : "firms"} · {weekCount} follows this week ·{" "}
