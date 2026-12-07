@@ -226,7 +226,7 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] px-8 pb-16">
+    <div className="mx-auto max-w-[1120px] px-10 pb-16">
       <WatchToolbar mode="watcher" summary={<>on LinkedIn · {shown.length} interactions {rangePhrase(range)}</>} lists={["Crosshair"]} toast={toast} onToast={showToast} />
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
         {(["all", "like", "reaction", "comment", "share"] as const).map((id) => (

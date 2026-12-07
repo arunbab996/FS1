@@ -83,7 +83,7 @@ export function NewsFeed({ onOpenProfile, onManage }: { onOpenProfile: (personId
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] px-8 pb-16">
+    <div className="mx-auto max-w-[1120px] px-10 pb-16">
       <div className="flex flex-wrap items-center justify-between gap-3 py-2">
         <p className="text-sm text-gray-500 dark:text-neutral-400">
           <span className="font-medium text-gray-900 dark:text-neutral-100">{deals.length} rounds</span> from {trackedFirms.size} firms you track in the last 30 days · {newsMoney(capital)} raised ·{" "}

@@ -49,7 +49,7 @@ export function RadarView({ onOpenProfile }: { onOpenProfile: (personId: string)
   const capital = rows.reduce((sum, r) => sum + (r.deal.amountUsdM ?? 0), 0);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-8 pb-16">
+    <div className="mx-auto max-w-[1120px] px-10 pb-16">
       <div className="flex gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gray-950 text-white dark:bg-neutral-100 dark:text-neutral-900">
           <Radar className="h-4 w-4" />
