@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
-import { SearchX } from "lucide-react";
-import type { ReactNode } from "react";
+import { EyeOff, SearchX } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { Avatar } from "./common";
 
 /** An avatar with a small coloured icon in the corner saying what happened (job change, comment...). */
@@ -66,14 +66,49 @@ export function EmptyFeed({ text, onClear }: { text: string; onClear: () => void
   );
 }
 
-/** A short row of standout cards above the feed ("Worth a look", "Getting attention"). */
-export function Highlights({ icon: Icon, title, hint, children }: { icon: LucideIcon; title: string; hint: string; children: ReactNode }) {
+/**
+ * A short row of standout cards above the feed ("Worth a look", "Getting attention"). Hidden by
+ * default behind a small button, so it can be shown on demand (e.g. in a demo); the choice is remembered.
+ */
+export function Highlights({ id, icon: Icon, title, hint, count, children }: { id: string; icon: LucideIcon; title: string; hint: string; count: number; children: ReactNode }) {
+  const key = `fs_highlights_${id}`;
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(key) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggle = () => {
+    setOpen((v) => {
+      try {
+        localStorage.setItem(key, v ? "0" : "1");
+      } catch {
+        /* private mode: just don't remember */
+      }
+      return !v;
+    });
+  };
+  if (!open)
+    return (
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={false}
+        className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50/60 px-3 py-1 text-xs font-medium text-violet-700 hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20"
+      >
+        <Icon className="h-3.5 w-3.5" /> Show {title.toLowerCase()} <span className="text-violet-400 tabular-nums dark:text-violet-400/70">{count}</span>
+      </button>
+    );
   return (
     <section className="mt-6">
       <h2 className="flex items-center gap-1.5 text-sm font-medium text-gray-950 dark:text-neutral-50">
         <Icon className="h-4 w-4 text-violet-500" />
         {title}
         <span className="font-normal text-gray-400 dark:text-neutral-500">· {hint}</span>
+        <button type="button" onClick={toggle} aria-expanded className="ml-auto inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-normal text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100">
+          <EyeOff className="h-3.5 w-3.5" /> Hide
+        </button>
       </h2>
       <div className="mt-2 grid gap-3 md:grid-cols-3">{children}</div>
     </section>

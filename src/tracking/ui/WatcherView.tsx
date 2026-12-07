@@ -267,7 +267,7 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
     <div className="mx-auto max-w-[1120px] px-10 pb-16">
       <WatchToolbar mode="watcher" summary={<>on LinkedIn · {shown.length} interactions {rangePhrase(range)}</>} lists={["Crosshair"]} toast={toast} onToast={showToast} />
       {attention.length > 0 && (
-        <Highlights icon={Sparkles} title="Getting attention" hint="who the people you watch engage with most">
+        <Highlights id="watcher" count={attention.length} icon={Sparkles} title="Getting attention" hint="who the people you watch engage with most">
           {attention.map(({ target: t, actors, count }) => {
             const props = interactionProps(t);
             return (
