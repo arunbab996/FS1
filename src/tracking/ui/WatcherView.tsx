@@ -1,7 +1,6 @@
-import { ChevronDown, ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { Check, ChevronDown, ExternalLink, Search, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { bucketOf } from "../../trackingHub/selectors";
-import { InFsChip } from "../../trackingHub/ui/shared";
 import { watcherEvents, type Engagement } from "../scout";
 import { timeAgo } from "../time";
 import { Avatar, CompanyTile } from "./common";
@@ -23,6 +22,102 @@ function dayKey(iso: string) {
 function dayWord(iso: string): string {
   const b = bucketOf(iso);
   return b === "Today" ? "today" : b === "Yesterday" ? "yesterday" : `on ${new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}`;
+}
+
+/** How many times each watched person interacted in the last 30 days, for the picker. */
+const COUNTS = new Map<string, number>();
+for (const { event, actor } of ALL) {
+  if (Date.now() - new Date(event.occurredAt).getTime() < 30 * DAY) COUNTS.set(actor.id, (COUNTS.get(actor.id) ?? 0) + 1);
+}
+
+/** "Everyone we watch", or one person: a searchable picker instead of a plain dropdown. */
+function PersonPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
+  const selected = PEOPLE.find((p) => p.id === value);
+  const q = query.trim().toLowerCase();
+  const matches = PEOPLE.filter((p) => !q || p.name.toLowerCase().includes(q) || p.headline.toLowerCase().includes(q));
+
+  useEffect(() => {
+    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+
+  function choose(id: string) {
+    onChange(id);
+    setOpen(false);
+    setQuery("");
+  }
+
+  return (
+    <div className="relative" ref={ref}>
+      <div className="flex items-center">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+            selected ? "border-gray-900 bg-gray-950 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+          }`}
+        >
+          {selected && <Avatar name={selected.name} size={16} />}
+          {selected ? selected.name : "Everyone we watch"}
+          {!selected && <ChevronDown className="h-3.5 w-3.5 opacity-60" />}
+        </button>
+        {selected && (
+          <button type="button" onClick={() => onChange("")} aria-label="Show everyone" className="ml-1 cursor-pointer rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-neutral-800">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+      {open && (
+        <div className="absolute top-full left-0 z-30 mt-1.5 w-80 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
+          <label className="flex items-center gap-2 rounded-lg border border-gray-200 px-2.5 py-1.5 focus-within:border-gray-400 dark:border-neutral-600">
+            <Search className="h-3.5 w-3.5 text-gray-400" />
+            <input
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && matches[0]) choose(matches[0].id);
+                if (e.key === "Escape") setOpen(false);
+              }}
+              placeholder="Search people we watch"
+              className="w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-neutral-100"
+            />
+          </label>
+          <ul role="listbox" className="mt-1 max-h-72 overflow-y-auto">
+            {!q && (
+              <li>
+                <button type="button" onClick={() => choose("")} className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 dark:text-neutral-200 dark:hover:bg-neutral-700">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-[11px] font-semibold text-gray-500 dark:bg-neutral-700">All</span>
+                  <span className="flex-1">Everyone we watch</span>
+                  {!value && <Check className="h-4 w-4" />}
+                </button>
+              </li>
+            )}
+            {matches.map((p) => (
+              <li key={p.id}>
+                <button type="button" onClick={() => choose(p.id)} className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 text-left hover:bg-gray-50 dark:hover:bg-neutral-700">
+                  <Avatar name={p.name} size={28} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm text-gray-900 dark:text-neutral-100">{p.name}</span>
+                    <span className="block truncate text-xs text-gray-500 dark:text-neutral-400">{p.headline}</span>
+                  </span>
+                  <span className="shrink-0 text-xs text-gray-400">{COUNTS.get(p.id) ?? 0}</span>
+                  {value === p.id && <Check className="h-4 w-4 shrink-0" />}
+                </button>
+              </li>
+            ))}
+            {matches.length === 0 && <li className="px-2 py-3 text-sm text-gray-500">No one we watch matches “{query}”.</li>}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** One interaction: on its own, or inside a person's day. */
@@ -60,7 +155,6 @@ function Interaction({ event, actor, nested, onOpenProfile }: { event: Engagemen
       <span title="Demo post link — opens LinkedIn once live data is connected" className="hidden items-center gap-1 text-xs text-gray-400 sm:inline-flex">
         View post <ExternalLink className="h-3 w-3" />
       </span>
-      <InFsChip inFirstSignal={t.inFirstSignal} />
     </li>
   );
 }
@@ -97,14 +191,12 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
     if (last && last[0] === b) last[1].push(g);
     else buckets.push([b, [g]]);
   }
-  const notInFsCount = new Set(shown.filter((r) => !r.event.detail.target.inFirstSignal).map((r) => r.event.detail.target.key)).size;
 
   return (
     <div className="mx-auto max-w-[860px] px-8 pb-16">
       <div className="flex flex-wrap items-center justify-between gap-3 py-2">
         <p className="text-sm text-gray-500 dark:text-neutral-400">
-          Watching <span className="font-medium text-gray-900 dark:text-neutral-100">{PEOPLE.length} people</span> on LinkedIn · {shown.length} interactions in the last 30 days ·{" "}
-          <span className="font-medium text-amber-700 dark:text-amber-300">{notInFsCount} people not in FirstSignal</span>
+          Watching <span className="font-medium text-gray-900 dark:text-neutral-100">{PEOPLE.length} people</span> on LinkedIn · {shown.length} interactions in the last 30 days
         </p>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -126,10 +218,7 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
         >
           Not in FirstSignal
         </button>
-        <select value={person} onChange={(e) => setPerson(e.target.value)} aria-label="Filter by person" className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs text-gray-700 outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
-          <option value="">Everyone we watch</option>
-          {PEOPLE.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
+        <PersonPicker value={person} onChange={setPerson} />
       </div>
 
       {buckets.map(([bucket, list]) => (
@@ -140,7 +229,6 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
               if (rows.length < 3) return rows.map((r) => <Interaction key={r.event.id} event={r.event} actor={r.actor} onOpenProfile={onOpenProfile} />);
               const actor = rows[0].actor;
               const expanded = open.has(key);
-              const outside = rows.filter((r) => !r.event.detail.target.inFirstSignal).length;
               const comments = rows.filter((r) => r.event.detail.kind === "comment").length;
               return [
                 <li key={key} className="rounded-xl px-2 py-3 hover:bg-gray-50 dark:hover:bg-neutral-900">
@@ -158,7 +246,7 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
                       </span>
                       <span className="mt-1 flex flex-wrap gap-1.5">
                         {comments > 0 && <span className="rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">{comments} {comments === 1 ? "comment" : "comments"}</span>}
-                        {outside > 0 && <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">{outside} not in FirstSignal</span>}
+                        
                         <span className="truncate text-xs text-gray-500 dark:text-neutral-400">{actor.headline}</span>
                       </span>
                     </span>
