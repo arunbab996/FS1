@@ -1,5 +1,7 @@
 import { Check, ChevronDown, ExternalLink, Plus, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_RANGE, inRange, rangePhrase, type DateRange } from "../dateRange";
+import { DateFilter } from "./DateFilter";
 import { bucketOf } from "../../trackingHub/selectors";
 import { watcherEvents, type Engagement } from "../scout";
 import { timeAgo } from "../time";
@@ -185,6 +187,7 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
   const [kind, setKind] = useState<Kind | "all">("all");
   const [person, setPerson] = useState("");
   const [notInFs, setNotInFs] = useState(false);
+  const [range, setRange] = useState<DateRange>(DEFAULT_RANGE);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [toast, showToast] = useToast();
   const watchlist = useWatchlist();
@@ -200,7 +203,7 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
 
   const shown = ALL.filter(
     ({ event, actor }) =>
-      Date.now() - new Date(event.occurredAt).getTime() < 30 * DAY &&
+      inRange(event.occurredAt, range) &&
       (kind === "all" || event.detail.kind === kind) &&
       !watchlist.removed.watcher.includes(actor.id) &&
       (!person || actor.id === person) &&
@@ -224,7 +227,7 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
 
   return (
     <div className="mx-auto max-w-[860px] px-8 pb-16">
-      <WatchToolbar mode="watcher" summary={<>on LinkedIn · {shown.length} interactions in the last 30 days</>} lists={["Crosshair"]} toast={toast} onToast={showToast} />
+      <WatchToolbar mode="watcher" summary={<>on LinkedIn · {shown.length} interactions {rangePhrase(range)}</>} lists={["Crosshair"]} toast={toast} onToast={showToast} />
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
         {(["all", "like", "reaction", "comment", "share"] as const).map((id) => (
           <button
@@ -244,6 +247,9 @@ export function WatcherView({ onOpenProfile }: { onOpenProfile: (personId: strin
         >
           Not in FirstSignal
         </button>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <DateFilter value={range} onChange={setRange} />
         <PersonPicker value={person} onChange={setPerson} />
       </div>
 

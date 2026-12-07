@@ -1,5 +1,7 @@
 import { Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { DEFAULT_RANGE, inRange, rangePhrase, type DateRange } from "../dateRange";
+import { DateFilter } from "./DateFilter";
 import { LinkedinIcon } from "../../components/icons/LinkedinIcon";
 import { TwitterIcon } from "../../components/icons/TwitterIcon";
 import { bucketOf } from "../../trackingHub/selectors";
@@ -12,7 +14,6 @@ import { useWatchlist } from "../watchStore";
 import { Avatar } from "./common";
 import { WatchToolbar } from "./WatchToolbar";
 
-const DAY = 86_400_000;
 const CHANGES = scoutChanges();
 const LISTS = [...new Set(CHANGES.map((c) => (c.person.source.type === "passed" ? "Passed signals" : c.person.source.label)))].sort();
 
@@ -21,6 +22,7 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
   const [category, setCategory] = useState<ScoutCategory | "all">("all");
   const [list, setList] = useState("");
   const [query, setQuery] = useState("");
+  const [range, setRange] = useState<DateRange>(DEFAULT_RANGE);
   const [log, setLog] = useState<ScoutChange | null>(null);
   const [toast, showToast] = useToast();
   const watchlist = useWatchlist();
@@ -29,7 +31,7 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
   const shown = CHANGES.filter(
     (c) =>
       !watchlist.removed.scout.includes(c.person.id) &&
-      Date.now() - new Date(c.event.occurredAt).getTime() < 30 * DAY &&
+      inRange(c.event.occurredAt, range) &&
       (category === "all" || c.category === category) &&
       (!list || (c.person.source.type === "passed" ? "Passed signals" : c.person.source.label) === list) &&
       (!q || c.person.name.toLowerCase().includes(q)),
@@ -44,8 +46,8 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
 
   return (
     <div className="mx-auto max-w-[860px] px-8 pb-16">
-      <WatchToolbar mode="scout" summary={<>on LinkedIn and X · {shown.length} changes in the last 30 days</>} lists={LISTS} toast={toast} onToast={showToast} />
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <WatchToolbar mode="scout" summary={<>on LinkedIn and X · {shown.length} changes {rangePhrase(range)}</>} lists={LISTS} toast={toast} onToast={showToast} />
+      <div className="mt-4 space-y-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", "job", "headline", "bio", "website"] as const).map((id) => (
             <button
@@ -62,10 +64,13 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
             {LISTS.map((l) => <option key={l}>{l}</option>)}
           </select>
         </div>
-        <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm focus-within:border-gray-400 dark:border-neutral-700 dark:bg-neutral-900">
-          <Search className="h-3.5 w-3.5 text-gray-400" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people" className="w-40 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-neutral-100" />
-        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <DateFilter value={range} onChange={setRange} />
+          <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm focus-within:border-gray-400 dark:border-neutral-700 dark:bg-neutral-900">
+            <Search className="h-3.5 w-3.5 text-gray-400" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people" className="w-40 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-neutral-100" />
+          </label>
+        </div>
       </div>
 
       {buckets.map(([bucket, list]) => (
