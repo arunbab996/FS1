@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { SCOUT_PEOPLE, WATCHER_PEOPLE, listOf, watchedSets } from "../scout";
 import { stopWatching, useWatchlist, type WatchMode } from "../watchStore";
 import { AddPeopleSheet } from "./AddPeopleSheet";
+import { AddWatcherSheet } from "./AddWatcherSheet";
 import { Avatar } from "./common";
 import { ManageWatchSheet } from "./ManageWatchSheet";
 
@@ -55,14 +56,23 @@ export function WatchToolbar({ mode, summary, lists, toast, onToast }: { mode: W
         </section>
       )}
 
-      {adding && (
+      {adding && mode === "scout" && (
         <AddPeopleSheet
-          mode={mode}
           watched={watchedSets(w)}
           lists={allLists}
           onClose={() => setAdding(false)}
           onDone={(msg) => {
             setAdding(false);
+            onToast(msg);
+          }}
+        />
+      )}
+      {adding && mode === "watcher" && (
+        <AddWatcherSheet
+          watched={watchedSets(w).watcher}
+          onClose={() => setAdding(false)}
+          onDone={(msg, close) => {
+            if (close) setAdding(false);
             onToast(msg);
           }}
         />
