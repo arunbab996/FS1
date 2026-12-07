@@ -83,7 +83,7 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
     <div className="mx-auto max-w-[1120px] px-10 pb-16">
       <WatchToolbar mode="scout" summary={<>on LinkedIn and X · {shown.length} changes {rangePhrase(range)}</>} lists={LISTS} toast={toast} onToast={showToast} />
       {standouts.length > 0 && (
-        <Highlights icon={Sparkles} title="Worth a look" hint="started a company or went stealth">
+        <Highlights id="scout" count={standouts.length} icon={Sparkles} title="Worth a look" hint="started a company or went stealth">
           {standouts.map((c) => (
             <div key={c.event.id} className={highlightCard}>
               <div className="flex items-center gap-3">
