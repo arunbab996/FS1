@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useScheduler } from "./associate/jobs/useScheduler";
 import { AssociateView } from "./associate/ui/AssociateView";
 import { InvestorTrackingView } from "./tracking/ui/InvestorTrackingView";
+import { ResearcherView } from "./researcher/ui/ResearcherView";
 import { TrackingView } from "./trackingHub/ui/TrackingView";
 import { FooterBar } from "./components/FooterBar";
 import { InboxView } from "./components/InboxView";
@@ -202,6 +203,8 @@ function App() {
         <div className="flex min-w-0 flex-1 flex-col">
           {activeView === "tracking" ? (
             <TrackingView />
+          ) : activeView === "researcher" ? (
+            <ResearcherView />
           ) : activeView === "investor-tracking" ? (
             <InvestorTrackingView />
           ) : activeView === "associate" ? (
@@ -272,7 +275,7 @@ function App() {
             </>
           )}
 
-          {activeView !== "reports" && activeView !== "profile" && activeView !== "inbox-v2" && activeView !== "associate" && activeView !== "investor-tracking" && activeView !== "tracking" && (
+          {activeView !== "reports" && activeView !== "profile" && activeView !== "inbox-v2" && activeView !== "associate" && activeView !== "investor-tracking" && activeView !== "tracking" && activeView !== "researcher" && (
             <FooterBar />
           )}
         </div>
