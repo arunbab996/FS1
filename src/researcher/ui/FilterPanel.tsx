@@ -1,7 +1,7 @@
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TIER_LABEL, TIERS, type Researcher } from "../types";
-import { METRICS, RANGE_OPS, SENIORITIES, SENIORITY_LABEL, SIGNALS, clearPanel, institutionsOf, passes, type Filters, type MetricKey, type Range, type RangeOp } from "../view";
+import { METRICS, RANGE_OPS, SENIORITIES, SENIORITY_LABEL, SIGNALS, clearPanel, institutionsOf, passes, type Filters, type MetricKey, type Range } from "../view";
 import { InstitutionLogo } from "./bits";
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
@@ -22,8 +22,6 @@ const option = (on: boolean, disabled = false) =>
 const num = (on: boolean) => `tabular-nums ${on ? "opacity-70" : "text-gray-400"}`;
 const input =
   "w-full rounded-lg border border-gray-200 bg-white py-1.5 text-xs text-gray-900 outline-none placeholder:text-gray-400 focus:border-gray-400 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
-
-const numInput = "px-2 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
 function toggle<T>(list: T[], v: T) {
   return list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -114,35 +112,73 @@ function Typeahead({ label, placeholder, options, onAdd, freeText }: { label: st
 }
 
 /** One number filter: pick a comparison, type a value (two values for "between"). */
+/** One number filter on a single line: a small comparison picker joined to the value box. */
 function RangeRow({ label, year, value, onChange }: { label: string; year?: boolean; value: Range | undefined; onChange: (r: Range) => void }) {
+  const [menu, setMenu] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const onDown = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setMenu(false);
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [menu]);
   const parse = (s: string) => (s.trim() === "" || Number.isNaN(Number(s)) ? null : Number(s));
   const cur: Range = value ?? { op: "gte", a: null, b: null };
+  const op = RANGE_OPS.find((o) => o.op === cur.op)!;
   const on = cur.a !== null;
-  const placeholder = year ? "Year" : "Value";
+  const field =
+    "min-w-0 flex-1 bg-transparent px-2.5 py-1.5 text-xs text-gray-900 tabular-nums outline-none placeholder:text-gray-400 dark:text-neutral-100 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_112px_132px] items-center gap-2">
-      <span className={`truncate text-xs ${on ? "font-medium text-gray-950 dark:text-neutral-50" : "text-gray-600 dark:text-neutral-300"}`}>{label}</span>
-      <select
-        value={cur.op}
-        onChange={(e) => onChange({ ...cur, op: e.target.value as RangeOp })}
-        aria-label={`${label} comparison`}
-        className={`${input} cursor-pointer px-2`}
+    <div className="flex items-center gap-3">
+      <span className={`min-w-0 flex-1 truncate text-xs ${on ? "font-medium text-gray-950 dark:text-neutral-50" : "text-gray-600 dark:text-neutral-300"}`}>{label}</span>
+      <div
+        ref={ref}
+        className={`relative flex w-[176px] shrink-0 items-center rounded-lg border bg-white transition-colors focus-within:border-gray-400 dark:bg-neutral-950 ${
+          on ? "border-gray-300 dark:border-neutral-600" : "border-gray-200 dark:border-neutral-700"
+        }`}
       >
-        {RANGE_OPS.map((o) => (
-          <option key={o.op} value={o.op}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      {cur.op === "between" ? (
-        <span className="flex items-center gap-1">
-          <input type="number" inputMode="numeric" value={cur.a ?? ""} onChange={(e) => onChange({ ...cur, a: parse(e.target.value) })} placeholder="From" aria-label={`${label} from`} className={`${input} ${numInput}`} />
-          <span className="text-xs text-gray-400">–</span>
-          <input type="number" inputMode="numeric" value={cur.b ?? ""} onChange={(e) => onChange({ ...cur, b: parse(e.target.value) })} placeholder="To" aria-label={`${label} to`} className={`${input} ${numInput}`} />
-        </span>
-      ) : (
-        <input type="number" inputMode="numeric" value={cur.a ?? ""} onChange={(e) => onChange({ ...cur, a: parse(e.target.value) })} placeholder={placeholder} aria-label={`${label} value`} className={`${input} ${numInput}`} />
-      )}
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={menu}
+          aria-label={`${label}: ${op.label}`}
+          title={op.label}
+          onClick={() => setMenu((v) => !v)}
+          className="flex h-full shrink-0 cursor-pointer items-center gap-0.5 rounded-l-lg border-r border-gray-200 px-2 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-900"
+        >
+          <span className="w-3 text-center">{op.symbol}</span>
+          <ChevronDown className="h-3 w-3 text-gray-400" />
+        </button>
+        {cur.op === "between" ? (
+          <>
+            <input type="number" inputMode="numeric" value={cur.a ?? ""} onChange={(e) => onChange({ ...cur, a: parse(e.target.value) })} placeholder="From" aria-label={`${label} from`} className={`${field} pr-1`} />
+            <span className="text-xs text-gray-300">–</span>
+            <input type="number" inputMode="numeric" value={cur.b ?? ""} onChange={(e) => onChange({ ...cur, b: parse(e.target.value) })} placeholder="To" aria-label={`${label} to`} className={`${field} pl-1`} />
+          </>
+        ) : (
+          <input type="number" inputMode="numeric" value={cur.a ?? ""} onChange={(e) => onChange({ ...cur, a: parse(e.target.value) })} placeholder={year ? "Year" : "Any"} aria-label={`${label} value`} className={field} />
+        )}
+        {menu && (
+          <div role="menu" className="absolute top-full left-0 z-20 mt-1 w-36 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+            {RANGE_OPS.map((o) => (
+              <button
+                key={o.op}
+                type="button"
+                role="menuitemradio"
+                aria-checked={o.op === cur.op}
+                onClick={() => {
+                  onChange({ ...cur, op: o.op });
+                  setMenu(false);
+                }}
+                className={`flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs hover:bg-gray-50 dark:hover:bg-neutral-800 ${o.op === cur.op ? "font-medium text-gray-950 dark:text-neutral-50" : "text-gray-600 dark:text-neutral-300"}`}
+              >
+                <span className="w-3 text-center font-semibold">{o.symbol}</span>
+                {o.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -266,18 +302,6 @@ export function FilterPanel({ all, value, onChange, onClose, resultCount }: { al
             </div>
           </Group>
 
-          <Group title="Companies on their papers">
-            <div className="flex flex-wrap gap-1.5">
-              {SIGNALS.map((s) => {
-                const on = value.signals.includes(s.id);
-                return (
-                  <button key={s.id} type="button" aria-pressed={on} onClick={() => set({ signals: toggle(value.signals, s.id) })} className={option(on, !counts.signals[s.id])}>
-                    {s.label} <span className={num(on)}>{counts.signals[s.id]}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </Group>
 
           <Group title="Institution">
             <InstitutionSelect options={counts.institutionsAll} selected={value.institutions} onChange={(institutions) => set({ institutions })} />
@@ -290,13 +314,27 @@ export function FilterPanel({ all, value, onChange, onClose, resultCount }: { al
           </Group>
         </div>
 
-        <Group title="Research numbers">
-          <div className="space-y-1.5">
+        <div className="space-y-5">
+          <Group title="Research numbers">
+          <div className="space-y-2">
             {METRICS.map((m) => (
               <RangeRow key={m.key} label={m.label} year={m.year} value={value.metrics[m.key]} onChange={(r) => setMetric(m.key, r)} />
             ))}
           </div>
         </Group>
+          <Group title="Companies on their papers">
+            <div className="flex flex-wrap gap-1.5">
+              {SIGNALS.map((s) => {
+                const on = value.signals.includes(s.id);
+                return (
+                  <button key={s.id} type="button" aria-pressed={on} onClick={() => set({ signals: toggle(value.signals, s.id) })} className={option(on, !counts.signals[s.id])}>
+                    {s.label} <span className={num(on)}>{counts.signals[s.id]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </Group>
+        </div>
       </div>
 
       <div className="flex items-center justify-between gap-4 rounded-b-2xl border-t border-gray-100 bg-gray-50/70 px-6 py-3 dark:border-neutral-800 dark:bg-neutral-900">

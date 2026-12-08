@@ -37,11 +37,11 @@ export const METRICS: { key: MetricKey; label: string; year?: boolean }[] = [
 ];
 
 export type RangeOp = "gte" | "lte" | "eq" | "between";
-export const RANGE_OPS: { op: RangeOp; label: string }[] = [
-  { op: "gte", label: "≥ At least" },
-  { op: "lte", label: "≤ At most" },
-  { op: "eq", label: "= Exactly" },
-  { op: "between", label: "↔ Between" },
+export const RANGE_OPS: { op: RangeOp; symbol: string; label: string }[] = [
+  { op: "gte", symbol: "≥", label: "At least" },
+  { op: "lte", symbol: "≤", label: "At most" },
+  { op: "eq", symbol: "=", label: "Exactly" },
+  { op: "between", symbol: "↔", label: "Between" },
 ];
 
 /** One condition on a number: a comparison and one value, or two for "between". */
