@@ -1,84 +1,112 @@
-import raw from "../data/researchers.json";
-import { STAGES, type AffiliationType, type FirmStage, type Researcher, type SignalType } from "./types";
+import raw from "../data/researchers.csv?raw";
+import { TIERS, type Country, type Researcher, type Seniority, type Tier } from "./types";
 
-/**
- * Reads src/data/researchers.json. Accepts either a plain array of researchers (a real export) or
- * the mock file's { as_of, rebase_dates, researchers } wrapper. With rebase_dates, every date is
- * shifted by (today - as_of) so the demo feed always looks live; a plain array is used as-is.
- * Rows are checked and given safe defaults, so a larger file with the same schema just works.
- */
-type RawFile = unknown[] | { as_of?: string; rebase_dates?: boolean; researchers?: unknown[] };
-
-const AFF_TYPES: AffiliationType[] = ["university", "private_lab", "big_tech_lab"];
-const FIRM_STAGES: FirmStage[] = ["angel", "pre_seed", "seed", "series_a", "growth"];
-const SIGNAL_TYPES: SignalType[] = ["investor_connection", "title_change", "left_institution", "joined_accelerator", "coauthor_moved", "new_paper", "github_org", "grant"];
-
-const str = (v: unknown, fallback = ""): string => (typeof v === "string" ? v : fallback);
-const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
-const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
-
-export function normalise(rows: unknown[], shiftMs = 0): Researcher[] {
-  const date = (v: unknown) => {
-    const t = Date.parse(str(v));
-    return Number.isNaN(t) ? new Date(0).toISOString() : new Date(t + shiftMs).toISOString();
-  };
-  return rows.flatMap((row, i): Researcher[] => {
-    const r = obj(row);
-    const name = str(r.name).trim();
-    if (!name) return [];
-    const aff = obj(r.affiliation);
-    const m = obj(r.metrics);
-    const affType = str(aff.type) as AffiliationType;
-    return [
-      {
-        id: str(r.id, `researcher-${i}`),
-        name,
-        avatar_url: typeof r.avatar_url === "string" && r.avatar_url ? r.avatar_url : null,
-        title: str(r.title),
-        affiliation: { name: str(aff.name), type: AFF_TYPES.includes(affType) ? affType : "university" },
-        country: str(r.country),
-        nexus_reason: str(r.nexus_reason),
-        fields: arr(r.fields).filter((f): f is string => typeof f === "string"),
-        research_summary: str(r.research_summary),
-        metrics: { h_index: num(m.h_index), citations: num(m.citations), citation_velocity_12m: num(m.citation_velocity_12m), works_count: num(m.works_count) },
-        top_papers: arr(r.top_papers)
-          .slice(0, 3)
-          .map((p) => {
-            const o = obj(p);
-            return { title: str(o.title), year: num(o.year), venue: str(o.venue), citations: num(o.citations), url: str(o.url) };
-          })
-          .filter((p) => p.title),
-        coauthor_ids: arr(r.coauthor_ids).filter((c): c is string => typeof c === "string"),
-        linkedin_url: typeof r.linkedin_url === "string" && r.linkedin_url ? r.linkedin_url : null,
-        x_url: typeof r.x_url === "string" && r.x_url ? r.x_url : null,
-        investor_connections: arr(r.investor_connections).flatMap((c) => {
-          const o = obj(c);
-          const stage = str(o.firm_stage) as FirmStage;
-          if (!str(o.investor_name) && !str(o.firm)) return [];
-          return [{ investor_name: str(o.investor_name), firm: str(o.firm), firm_stage: FIRM_STAGES.includes(stage) ? stage : "seed", platform: str(o.platform) === "x" ? "x" : "linkedin", date: date(o.date) }];
-        }),
-        signals: arr(r.signals)
-          .flatMap((s) => {
-            const o = obj(s);
-            const type = str(o.type) as SignalType;
-            return SIGNAL_TYPES.includes(type) ? [{ type, date: date(o.date), detail: str(o.detail) }] : [];
-          })
-          .sort((a, b) => b.date.localeCompare(a.date)),
-        last_checked_at: date(r.last_checked_at),
-        added_at: r.added_at ? date(r.added_at) : undefined,
-      },
-    ];
-  });
+/** Minimal RFC 4180 parser: quoted fields, escaped quotes ("") and newlines inside quotes. */
+export function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let quoted = false;
+  const src = text.replace(/^﻿/, "");
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (quoted) {
+      if (c === '"' && src[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") {
+      row.push(field);
+      field = "";
+    } else if (c === "\n" || c === "\r") {
+      if (c === "\r" && src[i + 1] === "\n") i++;
+      row.push(field);
+      if (row.some((f) => f !== "")) rows.push(row);
+      row = [];
+      field = "";
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some((f) => f !== "")) rows.push(row);
+  return rows;
 }
 
-export function loadResearchers(file: RawFile = raw as RawFile, now = Date.now()): Researcher[] {
-  if (Array.isArray(file)) return normalise(file);
-  const asOf = Date.parse(str(file.as_of));
-  const shift = file.rebase_dates && !Number.isNaN(asOf) ? now - asOf : 0;
-  return normalise(arr(file.researchers), shift);
+const text = (v: string | undefined) => {
+  const t = (v ?? "").trim();
+  return t ? t : null;
+};
+const num = (v: string | undefined) => {
+  const t = text(v);
+  if (t === null) return null;
+  const n = Number(t.replace(/,/g, ""));
+  return Number.isFinite(n) ? n : null;
+};
+const list = (v: string | undefined, sep: string) =>
+  (v ?? "")
+    .split(sep)
+    .map((s) => s.trim())
+    .filter(Boolean);
+const bool = (v: string | undefined) => /^true$/i.test((v ?? "").trim());
+
+/** Parse the researcher CSV into typed rows. Rows without an author_id or name are skipped. */
+export function loadResearchers(csv: string = raw): Researcher[] {
+  const [header, ...body] = parseCsv(csv);
+  if (!header) return [];
+  const idx = new Map(header.map((h, i) => [h.trim(), i]));
+  const get = (row: string[], key: string) => {
+    const i = idx.get(key);
+    return i === undefined ? undefined : row[i];
+  };
+  const seen = new Set<string>();
+  const out: Researcher[] = [];
+  for (const row of body) {
+    const author_id = text(get(row, "author_id"));
+    // A broken character in the source (e.g. "J.�Y.") is almost always a lost hyphen.
+    const name = text(get(row, "name"))?.replace(/\uFFFD/g, "-") ?? null;
+    if (!author_id || !name || seen.has(author_id)) continue;
+    seen.add(author_id);
+    const tier = (text(get(row, "tier")) ?? "B").toUpperCase() as Tier;
+    const country = (text(get(row, "country")) ?? "").toUpperCase() as Country;
+    const seniority = text(get(row, "seniority"))?.toLowerCase();
+    out.push({
+      author_id,
+      name,
+      country: country === "AU" ? "AU" : "SG",
+      lane: text(get(row, "lane")) ?? "",
+      tier: TIERS.includes(tier) ? tier : "B",
+      rank: num(get(row, "rank")) ?? 9999,
+      openalex_url: text(get(row, "openalex_url")),
+      orcid: text(get(row, "orcid")),
+      seniority: seniority === "early" || seniority === "mid" || seniority === "senior" ? (seniority as Seniority) : null,
+      // Some labs come as "Name; Name (Country)": keep the first.
+      lab: list(get(row, "lab"), ";")[0] ?? null,
+      current_country: text(get(row, "current_country")),
+      last_known_institutions: list(get(row, "last_known_institutions"), ";"),
+      local_institutions: list(get(row, "local_institutions"), ";"),
+      context_tags: list(get(row, "context_tags"), ","),
+      startups: list(get(row, "startups"), ";"),
+      big_cos: list(get(row, "big_cos"), ";"),
+      local_papers: num(get(row, "local_papers")),
+      local_llm_papers: num(get(row, "local_llm_papers")),
+      local_top_venue_papers: num(get(row, "local_top_venue_papers")),
+      first_or_last_author: num(get(row, "first_or_last_author")),
+      h_index: num(get(row, "h_index")),
+      cited_by_count: num(get(row, "cited_by_count")),
+      citations_last_year: num(get(row, "citations_last_year")),
+      works_count: num(get(row, "works_count")),
+      first_pub_year_seen: num(get(row, "first_pub_year_seen")),
+      top_topics: list(get(row, "top_topics"), ";"),
+      check_profile: bool(get(row, "check_profile")),
+      possible_duplicate: bool(get(row, "possible_duplicate")),
+      linkedin_url: text(get(row, "linkedin_url")),
+      x_handle: text(get(row, "x_handle")),
+      match_confidence: text(get(row, "match_confidence")),
+      notes: text(get(row, "notes")),
+    });
+  }
+  return out;
 }
 
 export const RESEARCHERS: Researcher[] = loadResearchers();
-export const BY_ID = new Map(RESEARCHERS.map((r) => [r.id, r]));
-export { STAGES };

@@ -8,8 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test:associate": "tsx scripts/test-associate.ts",
-    "test:researcher": "tsx scripts/test-researcher.ts"
+    "test:associate": "tsx scripts/test-associate.ts"
   },
   "dependencies": {
     "lucide-react": "^1.27.0",
