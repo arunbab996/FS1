@@ -48,6 +48,8 @@ const list = (v: string | undefined, sep: string) =>
     .split(sep)
     .map((s) => s.trim())
     .filter(Boolean);
+/** Accepts a full URL, "github.com/x" or a bare handle. */
+const githubUrl = (v: string | null) => (!v ? null : /^https?:\/\//.test(v) ? v : `https://github.com/${v.replace(/^(github\.com\/|@)/, "")}`);
 const bool = (v: string | undefined) => /^true$/i.test((v ?? "").trim());
 
 /** Parse the researcher CSV into typed rows. Rows without an author_id or name are skipped. */
@@ -102,6 +104,7 @@ export function loadResearchers(csv: string = raw): Researcher[] {
       possible_duplicate: bool(get(row, "possible_duplicate")),
       linkedin_url: text(get(row, "linkedin_url")),
       x_handle: text(get(row, "x_handle")),
+      github_url: githubUrl(text(get(row, "github_url")) ?? text(get(row, "github"))),
       match_confidence: text(get(row, "match_confidence")),
       notes: text(get(row, "notes")),
     });

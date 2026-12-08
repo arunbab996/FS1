@@ -35,6 +35,8 @@ export interface Researcher {
   possible_duplicate: boolean;
   linkedin_url: string | null;
   x_handle: string | null;
+  /** Optional column, not in the current export. Shown as a link when present. */
+  github_url: string | null;
   match_confidence: string | null;
   notes: string | null;
 }

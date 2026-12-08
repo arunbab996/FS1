@@ -5,7 +5,7 @@ import { CITE_STEPS, H_STEPS, SENIORITIES, SENIORITY_LABEL, SIGNALS, compact, in
 
 function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <fieldset className="border-b border-gray-100 px-5 py-4 last:border-b-0 dark:border-neutral-800">
+    <fieldset className="min-w-0">
       <legend className="float-left mb-2.5 flex w-full items-baseline justify-between text-xs font-semibold text-gray-900 dark:text-neutral-100">
         {title}
         {hint && <span className="font-normal text-gray-400">{hint}</span>}
@@ -54,12 +54,13 @@ export function FilterPanel({ all, value, onChange, onClose, resultCount }: { al
 
   const instMatches = useMemo(() => {
     const q = instQuery.trim().toLowerCase();
-    return counts.institutions.filter(([name]) => !q || name.toLowerCase().includes(q)).slice(0, 8);
+    return counts.institutions.filter(([name]) => !q || name.toLowerCase().includes(q)).slice(0, 5);
   }, [counts.institutions, instQuery]);
 
   return (
-    <div role="dialog" aria-label="Filters" className="absolute top-full right-0 z-30 mt-2 flex max-h-[min(640px,75vh)] w-[400px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
-      <div className="min-h-0 flex-1 overflow-y-auto">
+    <div role="dialog" aria-label="Filters" className="absolute top-full right-0 z-30 mt-2 w-[680px] max-w-[calc(100vw-3rem)] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
+      <div className="grid grid-cols-2 gap-x-8 gap-y-5 px-6 py-5">
+        <div className="space-y-5">
         <Group title="Lane" hint="Any of">
           <div className="flex flex-wrap gap-1.5">
             {TIERS.map((t) => {
@@ -99,6 +100,8 @@ export function FilterPanel({ all, value, onChange, onClose, resultCount }: { al
           </div>
         </Group>
 
+        </div>
+        <div className="space-y-5">
         <Group title="Institution">
           {value.institution ? (
             <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-gray-900 py-1 pr-1 pl-2.5 text-xs font-medium text-white dark:bg-neutral-100 dark:text-neutral-950">
@@ -154,22 +157,19 @@ export function FilterPanel({ all, value, onChange, onClose, resultCount }: { al
           </div>
         </Group>
 
-        <Group title="Data quality">
-          <label className="flex cursor-pointer items-center justify-between gap-3 text-xs text-gray-700 select-none dark:text-neutral-200">
-            <span>
-              Show flagged profiles
-              <span className="block text-gray-400">Possibly merged or duplicated in OpenAlex</span>
-            </span>
-            <span className="relative inline-flex shrink-0">
-              <input type="checkbox" role="switch" checked={value.showFlagged} onChange={(e) => set({ showFlagged: e.target.checked })} className="peer sr-only" />
-              <span className="h-5 w-9 rounded-full bg-gray-200 transition-colors peer-checked:bg-gray-900 peer-focus-visible:ring-2 peer-focus-visible:ring-gray-400 dark:bg-neutral-700 dark:peer-checked:bg-neutral-100" />
-              <span className="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4 dark:peer-checked:bg-neutral-950" />
-            </span>
-          </label>
-        </Group>
+        </div>
       </div>
 
-      <div className="flex shrink-0 items-center justify-between border-t border-gray-100 bg-gray-50/70 px-5 py-3 dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="flex shrink-0 items-center justify-between gap-4 border-t border-gray-100 bg-gray-50/70 px-5 py-3 dark:border-neutral-800 dark:bg-neutral-900">
+<label className="flex cursor-pointer items-center gap-2.5 text-xs text-gray-700 select-none dark:text-neutral-200">
+          <span className="relative inline-flex shrink-0">
+            <input type="checkbox" role="switch" checked={value.showFlagged} onChange={(e) => set({ showFlagged: e.target.checked })} className="peer sr-only" />
+            <span className="h-5 w-9 rounded-full bg-gray-200 transition-colors peer-checked:bg-gray-900 peer-focus-visible:ring-2 peer-focus-visible:ring-gray-400 dark:bg-neutral-700 dark:peer-checked:bg-neutral-100" />
+            <span className="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4 dark:peer-checked:bg-neutral-950" />
+          </span>
+          <span title="Possibly merged or duplicated in OpenAlex">Show flagged profiles</span>
+        </label>
+        <span className="flex items-center gap-4">
         <button
           type="button"
           onClick={() => onChange({ ...value, tiers: [], signals: [], seniority: [], institution: null, minH: 0, minCites: 0, showFlagged: false })}
@@ -180,6 +180,7 @@ export function FilterPanel({ all, value, onChange, onClose, resultCount }: { al
         <button type="button" onClick={onClose} className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gray-950 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-gray-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white">
           <Check className="h-3.5 w-3.5" /> Show {resultCount} {resultCount === 1 ? "researcher" : "researchers"}
         </button>
+        </span>
       </div>
     </div>
   );

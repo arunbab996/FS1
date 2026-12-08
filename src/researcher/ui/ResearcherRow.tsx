@@ -1,11 +1,14 @@
+import { ChevronRight } from "lucide-react";
 import type { Researcher } from "../types";
-import { ROW_GRID, compact, institutionOf, rankLabel } from "../view";
-import { InitialsAvatar, TopicChip } from "./bits";
+import { ROW_GRID, compact, institutionOf } from "../view";
+import { TIER_LABEL } from "../types";
+import { InitialsAvatar, InstitutionLogo, TopicChip } from "./bits";
 
-/** One row: who, where, what they work on, and two numbers. */
-export function ResearcherRow({ r, onOpen, active }: { r: Researcher; onOpen: () => void; active: boolean }) {
+/** One row: who, where, what they work on, and how much they're cited. */
+export function ResearcherRow({ r, onOpen, active, index, citeScale }: { r: Researcher; onOpen: () => void; active: boolean; index: number; citeScale: (n: number) => number }) {
   const inst = institutionOf(r);
   const startup = r.startups[0];
+  const top = r.rank <= 3;
   return (
     <div
       role="button"
@@ -18,30 +21,48 @@ export function ResearcherRow({ r, onOpen, active }: { r: Researcher; onOpen: ()
           onOpen();
         }
       }}
-      className={`${ROW_GRID} cursor-pointer border-b border-gray-100 px-5 py-2.5 outline-none last:border-b-0 hover:bg-gray-50 focus-visible:bg-gray-50 dark:border-neutral-800/80 dark:hover:bg-neutral-900 dark:focus-visible:bg-neutral-900 ${active ? "bg-gray-50 dark:bg-neutral-900" : ""}`}
+      style={index < 24 ? { animationDelay: `${index * 18}ms` } : undefined}
+      className={`${ROW_GRID} rs-row-in group relative cursor-pointer border-b border-gray-100 px-5 py-2.5 outline-none last:border-b-0 hover:bg-gray-50/80 focus-visible:bg-gray-50 dark:border-neutral-800/80 dark:hover:bg-neutral-900 dark:focus-visible:bg-neutral-900 ${active ? "bg-gray-50 dark:bg-neutral-900" : ""}`}
     >
+      {/* Researcher */}
       <div className="flex min-w-0 items-center gap-3">
-        <InitialsAvatar r={r} />
+        <InitialsAvatar r={r} size={34} />
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-gray-950 dark:text-neutral-50">{r.name}</p>
-          <p className="truncate text-xs text-gray-500 tabular-nums dark:text-neutral-400">{rankLabel(r)}</p>
+          <p className="flex min-w-0 items-center gap-1.5 text-xs text-gray-500 dark:text-neutral-400">
+            <span
+              className={`shrink-0 rounded px-1 font-semibold tabular-nums ${
+                top ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200" : "bg-gray-100 text-gray-600 dark:bg-neutral-800 dark:text-neutral-300"
+              }`}
+            >
+              #{r.rank}
+            </span>
+            <span className="truncate">
+              {TIER_LABEL[r.tier]} · {r.country}
+            </span>
+          </p>
         </div>
       </div>
 
-      <div className="min-w-0">
-        <p className="truncate text-[13px] text-gray-800 dark:text-neutral-200" title={inst ?? undefined}>
-          {inst ?? <span className="text-gray-400">–</span>}
-        </p>
-        {startup && (
-          <p className="truncate text-xs text-amber-700 dark:text-amber-300" title={`Startup on their papers: ${r.startups.join(", ")}`}>
-            Startup: {startup}
+      {/* Institution */}
+      <div className="flex min-w-0 items-center gap-2.5">
+        <InstitutionLogo name={inst} size={24} />
+        <div className="min-w-0">
+          <p className="truncate text-[13px] text-gray-800 dark:text-neutral-200" title={inst ?? undefined}>
+            {inst ?? <span className="text-gray-400">–</span>}
           </p>
-        )}
+          {startup && (
+            <p className="truncate text-xs font-medium text-amber-700 dark:text-amber-300" title={`Startup on their papers: ${r.startups.join(", ")}`}>
+              Startup · {startup}
+            </p>
+          )}
+        </div>
       </div>
 
+      {/* Topics */}
       <div className="flex min-w-0 items-center gap-1 overflow-hidden">
         {r.top_topics[0] && (
-          <span className="flex min-w-0 max-w-full shrink-0">
+          <span className="flex max-w-full min-w-0 shrink-0">
             <TopicChip title={r.top_topics[0]} fit>
               {r.top_topics[0]}
             </TopicChip>
@@ -54,8 +75,18 @@ export function ResearcherRow({ r, onOpen, active }: { r: Researcher; onOpen: ()
         )}
       </div>
 
-      <p className="text-right text-sm text-gray-800 tabular-nums dark:text-neutral-200">{r.h_index ?? <span className="text-gray-300">–</span>}</p>
-      <p className="text-right text-sm font-medium text-gray-950 tabular-nums dark:text-neutral-50">{compact(r.citations_last_year)}</p>
+      {/* h-index */}
+      <p className="text-right text-sm text-gray-700 tabular-nums dark:text-neutral-300">{r.h_index ?? <span className="text-gray-300">–</span>}</p>
+
+      {/* Citations last year, with a bar for scale */}
+      <div className="flex flex-col items-end gap-1">
+        <span className="text-sm font-semibold text-gray-950 tabular-nums dark:text-neutral-50">{compact(r.citations_last_year)}</span>
+        <span className="h-1 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-neutral-800">
+          <span className="block h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-500" style={{ width: `${Math.max(3, citeScale(r.citations_last_year ?? 0) * 100)}%` }} />
+        </span>
+      </div>
+
+      <ChevronRight className="pointer-events-none absolute top-1/2 right-1 h-4 w-4 -translate-y-1/2 text-gray-300 opacity-0 transition-opacity group-hover:opacity-100 dark:text-neutral-600" />
     </div>
   );
 }
