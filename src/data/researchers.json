@@ -1,0 +1,3312 @@
+{
+  "as_of": "2026-12-08T09:00:00.000Z",
+  "rebase_dates": true,
+  "researchers": [
+    {
+      "id": "r-wei-jie-tan",
+      "name": "Wei Jie Tan",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-wei-jie-tan",
+      "title": "Research Fellow",
+      "affiliation": {
+        "name": "National University of Singapore",
+        "type": "university"
+      },
+      "country": "Singapore",
+      "nexus_reason": "PhD NUS, ex-intern at DeepMind",
+      "fields": [
+        "LLM reasoning",
+        "LLM agents and tool use"
+      ],
+      "research_summary": "Works on getting language models to solve multi-step problems reliably instead of guessing. Their methods cut reasoning errors on maths and coding tasks without needing a bigger model.",
+      "metrics": {
+        "h_index": 12,
+        "citations": 646,
+        "citation_velocity_12m": 235,
+        "works_count": 52
+      },
+      "top_papers": [
+        {
+          "title": "Verifier-Guided Search for Multi-Step Reasoning",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 69,
+          "url": "https://arxiv.org/abs/2610.42488"
+        },
+        {
+          "title": "When Do Small Models Reason? Scaling Laws for Chain-of-Thought",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 42,
+          "url": "https://arxiv.org/abs/2501.98553"
+        },
+        {
+          "title": "Self-Correcting Decoding for Program Synthesis",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 64,
+          "url": "https://arxiv.org/abs/2406.50666"
+        }
+      ],
+      "coauthor_ids": [
+        "r-hui-min-lim",
+        "r-rajesh-iyer"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/wei-jie-tan",
+      "x_url": "https://x.com/wei_jie_tan",
+      "investor_connections": [
+        {
+          "investor_name": "Hannah Ng",
+          "firm": "Entrepreneur First",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-12-03T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Ollie Chen",
+          "firm": "Antler",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-12-05T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Kelly Ross",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "linkedin",
+          "date": "2026-12-05T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Samantha Wong",
+          "firm": "Blackbird",
+          "firm_stage": "seed",
+          "platform": "x",
+          "date": "2026-12-02T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "investor_connection",
+          "date": "2026-12-05T06:00:00.000Z",
+          "detail": "Connected with Ollie Chen (Antler) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-05T06:00:00.000Z",
+          "detail": "Connected with Kelly Ross (angel) on LinkedIn"
+        },
+        {
+          "type": "joined_accelerator",
+          "date": "2026-12-05T06:00:00.000Z",
+          "detail": "Joined Entrepreneur First SG cohort"
+        },
+        {
+          "type": "github_org",
+          "date": "2026-12-04T06:00:00.000Z",
+          "detail": "Created GitHub org \"llm-labs\""
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-03T06:00:00.000Z",
+          "detail": "Connected with Hannah Ng (Entrepreneur First) on LinkedIn"
+        },
+        {
+          "type": "title_change",
+          "date": "2026-12-03T06:00:00.000Z",
+          "detail": "Headline changed to \"Building something new\""
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Connected with Samantha Wong (Blackbird) on X"
+        },
+        {
+          "type": "left_institution",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "Left NUS (Research Fellow)"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-11-26T06:00:00.000Z",
+          "detail": "Posted \"Verifier-Guided Search for Multi-Step Reasoning\" on arXiv"
+        }
+      ],
+      "last_checked_at": "2026-12-08T08:00:00.000Z",
+      "added_at": "2026-12-05T06:00:00.000Z"
+    },
+    {
+      "id": "r-hui-min-lim",
+      "name": "Hui Min Lim",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-hui-min-lim",
+      "title": "PhD Candidate",
+      "affiliation": {
+        "name": "National University of Singapore",
+        "type": "university"
+      },
+      "country": "Singapore",
+      "nexus_reason": "BComp NUS, PhD at NUS",
+      "fields": [
+        "LLM reasoning",
+        "Efficient LLM inference"
+      ],
+      "research_summary": "Works on getting language models to solve multi-step problems reliably instead of guessing. Their methods cut reasoning errors on maths and coding tasks without needing a bigger model.",
+      "metrics": {
+        "h_index": 6,
+        "citations": 95,
+        "citation_velocity_12m": 45,
+        "works_count": 14
+      },
+      "top_papers": [
+        {
+          "title": "Verifier-Guided Search for Multi-Step Reasoning",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 15,
+          "url": "https://arxiv.org/abs/2606.19720"
+        },
+        {
+          "title": "When Do Small Models Reason? Scaling Laws for Chain-of-Thought",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 7,
+          "url": "https://arxiv.org/abs/2507.79553"
+        },
+        {
+          "title": "Self-Correcting Decoding for Program Synthesis",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 5,
+          "url": "https://arxiv.org/abs/2407.93370"
+        }
+      ],
+      "coauthor_ids": [
+        "r-wei-jie-tan"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/hui-min-lim",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Magnus Grimeland",
+          "firm": "Antler",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-12-03T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Hsu Ken Ooi",
+          "firm": "Iterative",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-11-29T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Taryn Lim",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "linkedin",
+          "date": "2026-11-28T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "investor_connection",
+          "date": "2026-12-03T06:00:00.000Z",
+          "detail": "Connected with Magnus Grimeland (Antler) on LinkedIn"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-12-01T06:00:00.000Z",
+          "detail": "\"Verifier-Guided Search for Multi-Step Reasoning\" accepted at NeurIPS"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "Connected with Hsu Ken Ooi (Iterative) on LinkedIn"
+        },
+        {
+          "type": "coauthor_moved",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "Co-author Wei Jie Tan left NUS"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-28T06:00:00.000Z",
+          "detail": "Connected with Taryn Lim (angel) on LinkedIn"
+        }
+      ],
+      "last_checked_at": "2026-12-08T07:00:00.000Z",
+      "added_at": "2026-11-28T06:00:00.000Z"
+    },
+    {
+      "id": "r-liam-harrison",
+      "name": "Liam Harrison",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-liam-harrison",
+      "title": "Postdoctoral Researcher",
+      "affiliation": {
+        "name": "UNSW Sydney",
+        "type": "university"
+      },
+      "country": "Australia",
+      "nexus_reason": "PhD UNSW, ex-Boston Dynamics intern",
+      "fields": [
+        "Robot manipulation",
+        "Sim-to-real transfer"
+      ],
+      "research_summary": "Teaches robot arms to pick up and handle unfamiliar objects, like a person sorting a messy bin. Their work reduces how much each new task has to be programmed by hand.",
+      "metrics": {
+        "h_index": 13,
+        "citations": 793,
+        "citation_velocity_12m": 258,
+        "works_count": 32
+      },
+      "top_papers": [
+        {
+          "title": "Grasping the Unseen: Category-Level Manipulation from Few Demos",
+          "year": 2026,
+          "venue": "CoRL",
+          "citations": 106,
+          "url": "https://arxiv.org/abs/2611.62918"
+        },
+        {
+          "title": "Tactile Feedback for Deformable Object Handling",
+          "year": 2025,
+          "venue": "ICRA",
+          "citations": 79,
+          "url": "https://arxiv.org/abs/2502.49055"
+        },
+        {
+          "title": "Language-Conditioned Bin Picking",
+          "year": 2024,
+          "venue": "RSS",
+          "citations": 42,
+          "url": "https://arxiv.org/abs/2401.72247"
+        }
+      ],
+      "coauthor_ids": [
+        "r-sophie-nguyen",
+        "r-jack-thompson"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/liam-harrison",
+      "x_url": "https://x.com/liam_harrison",
+      "investor_connections": [
+        {
+          "investor_name": "Niki Scevak",
+          "firm": "Blackbird",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-12-03T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Tushar Roy",
+          "firm": "Square Peg",
+          "firm_stage": "seed",
+          "platform": "x",
+          "date": "2026-12-05T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Taryn Lim",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "linkedin",
+          "date": "2026-12-01T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Jackie Vullinghs",
+          "firm": "AirTree",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-12-01T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Ollie Chen",
+          "firm": "Antler",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-11-30T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Ashwin Ravi",
+          "firm": "Entrepreneur First",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-11-30T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "title_change",
+          "date": "2026-12-06T06:00:00.000Z",
+          "detail": "Headline changed to \"Stealth. Ex-UNSW\""
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-05T06:00:00.000Z",
+          "detail": "Connected with Tushar Roy (Square Peg) on X"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-03T06:00:00.000Z",
+          "detail": "Connected with Niki Scevak (Blackbird) on LinkedIn"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Posted \"Grasping the Unseen: Category-Level Manipulation from Few Demos\" on arXiv"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-01T06:00:00.000Z",
+          "detail": "Connected with Taryn Lim (angel) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-01T06:00:00.000Z",
+          "detail": "Connected with Jackie Vullinghs (AirTree) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-30T06:00:00.000Z",
+          "detail": "Connected with Ollie Chen (Antler) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-30T06:00:00.000Z",
+          "detail": "Connected with Ashwin Ravi (Entrepreneur First) on LinkedIn"
+        }
+      ],
+      "last_checked_at": "2026-12-08T06:00:00.000Z",
+      "added_at": "2026-11-21T06:00:00.000Z"
+    },
+    {
+      "id": "r-sophie-nguyen",
+      "name": "Sophie Nguyen",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-sophie-nguyen",
+      "title": "Senior Lecturer",
+      "affiliation": {
+        "name": "UNSW Sydney",
+        "type": "university"
+      },
+      "country": "Australia",
+      "nexus_reason": "PhD UNSW, Vietnamese-Australian",
+      "fields": [
+        "Sim-to-real transfer",
+        "Robot manipulation"
+      ],
+      "research_summary": "Trains robots in realistic simulations so they work in the real world on the first try. This cuts the time and cost of collecting real robot data.",
+      "metrics": {
+        "h_index": 23,
+        "citations": 1440,
+        "citation_velocity_12m": 282,
+        "works_count": 63
+      },
+      "top_papers": [
+        {
+          "title": "Domain Randomisation Done Right",
+          "year": 2026,
+          "venue": "CoRL",
+          "citations": 303,
+          "url": "https://arxiv.org/abs/2609.28956"
+        },
+        {
+          "title": "Closing the Reality Gap with Learned Simulators",
+          "year": 2025,
+          "venue": "ICRA",
+          "citations": 145,
+          "url": "https://arxiv.org/abs/2509.47559"
+        },
+        {
+          "title": "Zero-Shot Transfer for Mobile Manipulators",
+          "year": 2024,
+          "venue": "RSS",
+          "citations": 89,
+          "url": "https://arxiv.org/abs/2404.28496"
+        }
+      ],
+      "coauthor_ids": [
+        "r-liam-harrison"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/sophie-nguyen",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Jackie Vullinghs",
+          "firm": "AirTree",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-11-30T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Mike Zimmerman",
+          "firm": "Main Sequence",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-12-04T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Arvind Shah",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "linkedin",
+          "date": "2026-12-05T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Jussi Salovaara",
+          "firm": "Antler",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-11-29T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "investor_connection",
+          "date": "2026-12-05T06:00:00.000Z",
+          "detail": "Connected with Arvind Shah (angel) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-04T06:00:00.000Z",
+          "detail": "Connected with Mike Zimmerman (Main Sequence) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-30T06:00:00.000Z",
+          "detail": "Connected with Jackie Vullinghs (AirTree) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "Connected with Jussi Salovaara (Antler) on LinkedIn"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "\"Domain Randomisation Done Right\" accepted at CoRL"
+        }
+      ],
+      "last_checked_at": "2026-12-08T05:00:00.000Z",
+      "added_at": "2026-11-14T06:00:00.000Z"
+    },
+    {
+      "id": "r-kai-wen-lim",
+      "name": "Kai Wen Lim",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-kai-wen-lim",
+      "title": "Senior Research Scientist",
+      "affiliation": {
+        "name": "Google DeepMind",
+        "type": "big_tech_lab"
+      },
+      "country": "United Kingdom",
+      "nexus_reason": "PhD NUS, now at DeepMind London",
+      "fields": [
+        "Efficient LLM inference",
+        "LLM reasoning"
+      ],
+      "research_summary": "Makes large AI models cheaper and faster to run, so they fit on smaller chips and phones. Their compression techniques cut serving costs several times over.",
+      "metrics": {
+        "h_index": 24,
+        "citations": 1601,
+        "citation_velocity_12m": 617,
+        "works_count": 83
+      },
+      "top_papers": [
+        {
+          "title": "Four-Bit Without Regret: Outlier-Aware Quantisation",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 176,
+          "url": "https://arxiv.org/abs/2609.84048"
+        },
+        {
+          "title": "Speculative Decoding on Edge NPUs",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 168,
+          "url": "https://arxiv.org/abs/2510.15118"
+        },
+        {
+          "title": "Sparse Attention Kernels for Long Contexts",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 137,
+          "url": "https://arxiv.org/abs/2405.99556"
+        }
+      ],
+      "coauthor_ids": [
+        "r-jia-hui-zhang"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/kai-wen-lim",
+      "x_url": "https://x.com/kai_wen_lim",
+      "investor_connections": [
+        {
+          "investor_name": "Abheek Anand",
+          "firm": "Peak XV Partners",
+          "firm_stage": "series_a",
+          "platform": "linkedin",
+          "date": "2026-12-04T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Kelly Ross",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "x",
+          "date": "2026-11-27T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Brian Ma",
+          "firm": "Iterative",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-11-28T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Magnus Grimeland",
+          "firm": "Antler",
+          "firm_stage": "pre_seed",
+          "platform": "x",
+          "date": "2026-12-04T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "investor_connection",
+          "date": "2026-12-04T06:00:00.000Z",
+          "detail": "Connected with Abheek Anand (Peak XV Partners) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-04T06:00:00.000Z",
+          "detail": "Connected with Magnus Grimeland (Antler) on X"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "\"Four-Bit Without Regret: Outlier-Aware Quantisation\" accepted at NeurIPS"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-28T06:00:00.000Z",
+          "detail": "Connected with Brian Ma (Iterative) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-27T06:00:00.000Z",
+          "detail": "Connected with Kelly Ross (angel) on X"
+        }
+      ],
+      "last_checked_at": "2026-12-08T04:00:00.000Z",
+      "added_at": "2026-11-07T06:00:00.000Z"
+    },
+    {
+      "id": "r-jia-hui-zhang",
+      "name": "Jia Hui Zhang",
+      "avatar_url": null,
+      "title": "Research Scientist",
+      "affiliation": {
+        "name": "NVIDIA Research",
+        "type": "big_tech_lab"
+      },
+      "country": "United States",
+      "nexus_reason": "PhD NTU, now at NVIDIA Santa Clara",
+      "fields": [
+        "Efficient LLM inference"
+      ],
+      "research_summary": "Makes large AI models cheaper and faster to run, so they fit on smaller chips and phones. Their compression techniques cut serving costs several times over.",
+      "metrics": {
+        "h_index": 24,
+        "citations": 2200,
+        "citation_velocity_12m": 767,
+        "works_count": 70
+      },
+      "top_papers": [
+        {
+          "title": "Four-Bit Without Regret: Outlier-Aware Quantisation",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 275,
+          "url": "https://arxiv.org/abs/2601.10879"
+        },
+        {
+          "title": "Speculative Decoding on Edge NPUs",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 156,
+          "url": "https://arxiv.org/abs/2509.17881"
+        },
+        {
+          "title": "Sparse Attention Kernels for Long Contexts",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 140,
+          "url": "https://arxiv.org/abs/2406.99310"
+        }
+      ],
+      "coauthor_ids": [
+        "r-kai-wen-lim"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/jia-hui-zhang",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Hsu Ken Ooi",
+          "firm": "Iterative",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-12-01T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Paul Santos",
+          "firm": "Wavemaker Partners",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-12-06T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Arvind Shah",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "linkedin",
+          "date": "2026-12-02T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Piruze Sabuncu",
+          "firm": "Square Peg",
+          "firm_stage": "seed",
+          "platform": "x",
+          "date": "2026-11-29T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "investor_connection",
+          "date": "2026-12-06T06:00:00.000Z",
+          "detail": "Connected with Paul Santos (Wavemaker Partners) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Connected with Arvind Shah (angel) on LinkedIn"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "\"Four-Bit Without Regret: Outlier-Aware Quantisation\" accepted at NeurIPS"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-01T06:00:00.000Z",
+          "detail": "Connected with Hsu Ken Ooi (Iterative) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "Connected with Piruze Sabuncu (Square Peg) on X"
+        }
+      ],
+      "last_checked_at": "2026-12-08T03:00:00.000Z",
+      "added_at": "2026-10-31T06:00:00.000Z"
+    },
+    {
+      "id": "r-priya-nair",
+      "name": "Priya Nair",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-priya-nair",
+      "title": "Scientist",
+      "affiliation": {
+        "name": "A*STAR Institute for Infocomm Research",
+        "type": "university"
+      },
+      "country": "Singapore",
+      "nexus_reason": "PhD Cambridge, A*STAR scholar",
+      "fields": [
+        "Protein design",
+        "Antibody design with ML"
+      ],
+      "research_summary": "Uses AI to design new proteins that do specific jobs, like binding a disease target. This can shorten early drug discovery from years to months.",
+      "metrics": {
+        "h_index": 18,
+        "citations": 1452,
+        "citation_velocity_12m": 298,
+        "works_count": 62
+      },
+      "top_papers": [
+        {
+          "title": "Diffusion Models for De Novo Binder Design",
+          "year": 2026,
+          "venue": "Nature Methods",
+          "citations": 175,
+          "url": "https://arxiv.org/abs/2610.43591"
+        },
+        {
+          "title": "Designing Enzymes with Inverse Folding",
+          "year": 2025,
+          "venue": "ICML",
+          "citations": 161,
+          "url": "https://arxiv.org/abs/2506.34225"
+        },
+        {
+          "title": "Scoring Designed Proteins Before the Wet Lab",
+          "year": 2024,
+          "venue": "Bioinformatics",
+          "citations": 91,
+          "url": "https://arxiv.org/abs/2408.37262"
+        }
+      ],
+      "coauthor_ids": [
+        "r-nadia-rahman"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/priya-nair",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Magnus Grimeland",
+          "firm": "Antler",
+          "firm_stage": "pre_seed",
+          "platform": "x",
+          "date": "2026-12-04T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Arvind Shah",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "x",
+          "date": "2026-12-04T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Phil Morle",
+          "firm": "Main Sequence",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-12-02T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "joined_accelerator",
+          "date": "2026-12-05T06:00:00.000Z",
+          "detail": "Joined Antler Singapore residency"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-04T06:00:00.000Z",
+          "detail": "Connected with Magnus Grimeland (Antler) on X"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-04T06:00:00.000Z",
+          "detail": "Connected with Arvind Shah (angel) on X"
+        },
+        {
+          "type": "github_org",
+          "date": "2026-12-04T06:00:00.000Z",
+          "detail": "Created GitHub org \"protein-labs\""
+        },
+        {
+          "type": "title_change",
+          "date": "2026-12-03T06:00:00.000Z",
+          "detail": "Headline changed to \"Building something new\""
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Connected with Phil Morle (Main Sequence) on LinkedIn"
+        },
+        {
+          "type": "left_institution",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "Left A*STAR (Scientist)"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-11-26T06:00:00.000Z",
+          "detail": "Posted \"Diffusion Models for De Novo Binder Design\" on arXiv"
+        },
+        {
+          "type": "coauthor_moved",
+          "date": "2026-11-19T06:00:00.000Z",
+          "detail": "Co-author Nadia Rahman left NTU"
+        }
+      ],
+      "last_checked_at": "2026-12-08T02:00:00.000Z",
+      "added_at": "2026-10-24T06:00:00.000Z"
+    },
+    {
+      "id": "r-oliver-chen",
+      "name": "Oliver Chen",
+      "avatar_url": null,
+      "title": "PhD Candidate",
+      "affiliation": {
+        "name": "University of Melbourne",
+        "type": "university"
+      },
+      "country": "Australia",
+      "nexus_reason": "BSc U Melbourne, PhD at U Melbourne",
+      "fields": [
+        "Medical image segmentation"
+      ],
+      "research_summary": "Builds AI that outlines organs and tumours on CT and MRI scans automatically. Their models are being trialled in hospital radiology workflows.",
+      "metrics": {
+        "h_index": 8,
+        "citations": 145,
+        "citation_velocity_12m": 40,
+        "works_count": 26
+      },
+      "top_papers": [
+        {
+          "title": "Universal Organ Segmentation Across CT Scanners",
+          "year": 2026,
+          "venue": "CVPR",
+          "citations": 16,
+          "url": "https://arxiv.org/abs/2606.91888"
+        },
+        {
+          "title": "Label-Efficient Tumour Segmentation with Foundation Models",
+          "year": 2025,
+          "venue": "ICCV",
+          "citations": 14,
+          "url": "https://arxiv.org/abs/2511.10684"
+        },
+        {
+          "title": "Uncertainty Maps for Radiology AI",
+          "year": 2024,
+          "venue": "MICCAI",
+          "citations": 14,
+          "url": "https://arxiv.org/abs/2403.48759"
+        }
+      ],
+      "coauthor_ids": [
+        "r-grace-patel"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/oliver-chen",
+      "x_url": "https://x.com/oliver_chen",
+      "investor_connections": [
+        {
+          "investor_name": "Niki Scevak",
+          "firm": "Blackbird",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-12-06T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Ollie Chen",
+          "firm": "Antler",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-12-05T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Leo Seow",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "linkedin",
+          "date": "2026-12-06T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Tushar Roy",
+          "firm": "Square Peg",
+          "firm_stage": "seed",
+          "platform": "x",
+          "date": "2026-12-04T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Hsu Ken Ooi",
+          "firm": "Iterative",
+          "firm_stage": "pre_seed",
+          "platform": "x",
+          "date": "2026-12-04T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "investor_connection",
+          "date": "2026-12-06T06:00:00.000Z",
+          "detail": "Connected with Niki Scevak (Blackbird) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-06T06:00:00.000Z",
+          "detail": "Connected with Leo Seow (angel) on LinkedIn"
+        },
+        {
+          "type": "title_change",
+          "date": "2026-12-06T06:00:00.000Z",
+          "detail": "Headline changed to \"Stealth. Ex-U Melbourne\""
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-05T06:00:00.000Z",
+          "detail": "Connected with Ollie Chen (Antler) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-04T06:00:00.000Z",
+          "detail": "Connected with Tushar Roy (Square Peg) on X"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-04T06:00:00.000Z",
+          "detail": "Connected with Hsu Ken Ooi (Iterative) on X"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Posted \"Universal Organ Segmentation Across CT Scanners\" on arXiv"
+        },
+        {
+          "type": "coauthor_moved",
+          "date": "2026-11-19T06:00:00.000Z",
+          "detail": "Co-author Grace Patel left Harrison.ai"
+        }
+      ],
+      "last_checked_at": "2026-12-08T01:00:00.000Z",
+      "added_at": "2026-10-17T06:00:00.000Z"
+    },
+    {
+      "id": "r-minh-anh-tran",
+      "name": "Minh Anh Tran",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-minh-anh-tran",
+      "title": "Research Scientist",
+      "affiliation": {
+        "name": "VinAI Research",
+        "type": "private_lab"
+      },
+      "country": "Vietnam",
+      "nexus_reason": "PhD NUS, back in Hanoi at VinAI",
+      "fields": [
+        "Multilingual LLMs for SEA languages",
+        "Retrieval-augmented generation"
+      ],
+      "research_summary": "Trains language models that work well in Bahasa, Thai, Vietnamese and Tagalog, where most models are weak. Their open datasets are used by several regional AI teams.",
+      "metrics": {
+        "h_index": 18,
+        "citations": 1130,
+        "citation_velocity_12m": 456,
+        "works_count": 49
+      },
+      "top_papers": [
+        {
+          "title": "SEA-Instruct: Instruction Tuning for Southeast Asian Languages",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 173,
+          "url": "https://arxiv.org/abs/2607.87534"
+        },
+        {
+          "title": "Tokenizer Fairness Across Low-Resource Scripts",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 156,
+          "url": "https://arxiv.org/abs/2507.19750"
+        },
+        {
+          "title": "Code-Switching Benchmarks for Malay and Indonesian",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 49,
+          "url": "https://arxiv.org/abs/2403.94580"
+        }
+      ],
+      "coauthor_ids": [
+        "r-arjun-menon"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/minh-anh-tran",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Brian Ma",
+          "firm": "Iterative",
+          "firm_stage": "pre_seed",
+          "platform": "x",
+          "date": "2026-12-02T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Ollie Chen",
+          "firm": "Antler",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-12-02T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Leo Seow",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "linkedin",
+          "date": "2026-11-30T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Peng Ong",
+          "firm": "Insignia Ventures",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-12-01T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Isabel Reid",
+          "firm": "Entrepreneur First",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-12-07T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "investor_connection",
+          "date": "2026-12-07T06:00:00.000Z",
+          "detail": "Connected with Isabel Reid (Entrepreneur First) on LinkedIn"
+        },
+        {
+          "type": "title_change",
+          "date": "2026-12-06T06:00:00.000Z",
+          "detail": "Headline changed to \"Stealth. Ex-VinAI\""
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Connected with Brian Ma (Iterative) on X"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Connected with Ollie Chen (Antler) on LinkedIn"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Posted \"SEA-Instruct: Instruction Tuning for Southeast Asian Languages\" on arXiv"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-01T06:00:00.000Z",
+          "detail": "Connected with Peng Ong (Insignia Ventures) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-30T06:00:00.000Z",
+          "detail": "Connected with Leo Seow (angel) on LinkedIn"
+        }
+      ],
+      "last_checked_at": "2026-12-08T00:00:00.000Z",
+      "added_at": "2026-10-10T06:00:00.000Z"
+    },
+    {
+      "id": "r-ethan-walsh",
+      "name": "Ethan Walsh",
+      "avatar_url": null,
+      "title": "Research Fellow",
+      "affiliation": {
+        "name": "Australian National University",
+        "type": "university"
+      },
+      "country": "Australia",
+      "nexus_reason": "PhD ANU",
+      "fields": [
+        "Perovskite solar cells",
+        "Battery materials discovery"
+      ],
+      "research_summary": "Works on a new class of cheaper solar cell materials and how to make them last outdoors. Their stability results are among the best reported.",
+      "metrics": {
+        "h_index": 13,
+        "citations": 723,
+        "citation_velocity_12m": 328,
+        "works_count": 52
+      },
+      "top_papers": [
+        {
+          "title": "Moisture-Stable Perovskite Films for Tropical Climates",
+          "year": 2026,
+          "venue": "Nature Materials",
+          "citations": 100,
+          "url": "https://arxiv.org/abs/2611.10068"
+        },
+        {
+          "title": "Scalable Coating of Perovskite Modules",
+          "year": 2025,
+          "venue": "npj Computational Materials",
+          "citations": 100,
+          "url": "https://arxiv.org/abs/2503.57527"
+        },
+        {
+          "title": "Defect Passivation for 1,000-Hour Stability",
+          "year": 2024,
+          "venue": "NeurIPS",
+          "citations": 67,
+          "url": "https://arxiv.org/abs/2405.67955"
+        }
+      ],
+      "coauthor_ids": [
+        "r-isabella-rossi"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/ethan-walsh",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Mike Zimmerman",
+          "firm": "Main Sequence",
+          "firm_stage": "seed",
+          "platform": "x",
+          "date": "2026-12-02T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Piruze Sabuncu",
+          "firm": "Square Peg",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-12-03T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Taryn Lim",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "x",
+          "date": "2026-11-28T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Hannah Ng",
+          "firm": "Entrepreneur First",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-11-29T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "investor_connection",
+          "date": "2026-12-03T06:00:00.000Z",
+          "detail": "Connected with Piruze Sabuncu (Square Peg) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Connected with Mike Zimmerman (Main Sequence) on X"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "\"Moisture-Stable Perovskite Films for Tropical Climates\" accepted at Nature Materials"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "Connected with Hannah Ng (Entrepreneur First) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-28T06:00:00.000Z",
+          "detail": "Connected with Taryn Lim (angel) on X"
+        }
+      ],
+      "last_checked_at": "2026-12-08T08:00:00.000Z",
+      "added_at": "2026-10-03T06:00:00.000Z"
+    },
+    {
+      "id": "r-arjun-menon",
+      "name": "Arjun Menon",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-arjun-menon",
+      "title": "Research Engineer",
+      "affiliation": {
+        "name": "Sea AI Lab",
+        "type": "private_lab"
+      },
+      "country": "Singapore",
+      "nexus_reason": "MSc NUS, now at Sea AI Lab",
+      "fields": [
+        "Retrieval-augmented generation",
+        "LLM agents and tool use"
+      ],
+      "research_summary": "Builds systems that let AI models look things up in company documents before answering. The goal is answers that cite sources and stay accurate as the documents change.",
+      "metrics": {
+        "h_index": 14,
+        "citations": 826,
+        "citation_velocity_12m": 192,
+        "works_count": 59
+      },
+      "top_papers": [
+        {
+          "title": "Freshness-Aware Retrieval for Enterprise Question Answering",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 167,
+          "url": "https://arxiv.org/abs/2606.47620"
+        },
+        {
+          "title": "Citations That Hold Up: Evaluating Grounded Generation",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 72,
+          "url": "https://arxiv.org/abs/2502.37903"
+        },
+        {
+          "title": "Hybrid Sparse-Dense Retrieval at Scale",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 56,
+          "url": "https://arxiv.org/abs/2403.72515"
+        }
+      ],
+      "coauthor_ids": [
+        "r-minh-anh-tran"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/arjun-menon",
+      "x_url": "https://x.com/arjun_menon",
+      "investor_connections": [
+        {
+          "investor_name": "Paul Santos",
+          "firm": "Wavemaker Partners",
+          "firm_stage": "seed",
+          "platform": "x",
+          "date": "2026-11-27T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Arvind Shah",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "linkedin",
+          "date": "2026-11-30T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Ollie Chen",
+          "firm": "Antler",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-11-29T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Piruze Sabuncu",
+          "firm": "Square Peg",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-12-05T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "investor_connection",
+          "date": "2026-12-05T06:00:00.000Z",
+          "detail": "Connected with Piruze Sabuncu (Square Peg) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-30T06:00:00.000Z",
+          "detail": "Connected with Arvind Shah (angel) on LinkedIn"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-11-30T06:00:00.000Z",
+          "detail": "\"Freshness-Aware Retrieval for Enterprise Question Answering\" accepted at NeurIPS"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "Connected with Ollie Chen (Antler) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-27T06:00:00.000Z",
+          "detail": "Connected with Paul Santos (Wavemaker Partners) on X"
+        }
+      ],
+      "last_checked_at": "2026-12-08T07:00:00.000Z",
+      "added_at": "2026-09-26T06:00:00.000Z"
+    },
+    {
+      "id": "r-grace-patel",
+      "name": "Grace Patel",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-grace-patel",
+      "title": "Machine Learning Researcher",
+      "affiliation": {
+        "name": "Harrison.ai",
+        "type": "private_lab"
+      },
+      "country": "Australia",
+      "nexus_reason": "PhD U Sydney, now at Harrison.ai",
+      "fields": [
+        "Medical image segmentation",
+        "3D scene reconstruction"
+      ],
+      "research_summary": "Builds AI that outlines organs and tumours on CT and MRI scans automatically. Their models are being trialled in hospital radiology workflows.",
+      "metrics": {
+        "h_index": 13,
+        "citations": 378,
+        "citation_velocity_12m": 115,
+        "works_count": 39
+      },
+      "top_papers": [
+        {
+          "title": "Universal Organ Segmentation Across CT Scanners",
+          "year": 2026,
+          "venue": "CVPR",
+          "citations": 62,
+          "url": "https://arxiv.org/abs/2610.38219"
+        },
+        {
+          "title": "Label-Efficient Tumour Segmentation with Foundation Models",
+          "year": 2025,
+          "venue": "ICCV",
+          "citations": 44,
+          "url": "https://arxiv.org/abs/2501.60372"
+        },
+        {
+          "title": "Uncertainty Maps for Radiology AI",
+          "year": 2024,
+          "venue": "MICCAI",
+          "citations": 26,
+          "url": "https://arxiv.org/abs/2407.27276"
+        }
+      ],
+      "coauthor_ids": [
+        "r-oliver-chen"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/grace-patel",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Samantha Wong",
+          "firm": "Blackbird",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-11-15T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Jackie Vullinghs",
+          "firm": "AirTree",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-11-20T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "investor_connection",
+          "date": "2026-11-20T06:00:00.000Z",
+          "detail": "Connected with Jackie Vullinghs (AirTree) on LinkedIn"
+        },
+        {
+          "type": "left_institution",
+          "date": "2026-11-19T06:00:00.000Z",
+          "detail": "Left Harrison.ai (Machine Learning Researcher)"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-11-16T06:00:00.000Z",
+          "detail": "Posted \"Universal Organ Segmentation Across CT Scanners\" on arXiv"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-15T06:00:00.000Z",
+          "detail": "Connected with Samantha Wong (Blackbird) on LinkedIn"
+        }
+      ],
+      "last_checked_at": "2026-12-08T06:00:00.000Z",
+      "added_at": "2026-09-19T06:00:00.000Z"
+    },
+    {
+      "id": "r-rohan-das",
+      "name": "Rohan Das",
+      "avatar_url": null,
+      "title": "PhD Candidate",
+      "affiliation": {
+        "name": "Stanford University",
+        "type": "university"
+      },
+      "country": "United States",
+      "nexus_reason": "IIT Bombay, PhD at Stanford, from Bengaluru",
+      "fields": [
+        "Single-cell genomics",
+        "Drug-target interaction"
+      ],
+      "research_summary": "Builds models that read gene activity cell by cell to find what goes wrong in disease. Their tools help biotech teams pick better drug targets.",
+      "metrics": {
+        "h_index": 5,
+        "citations": 71,
+        "citation_velocity_12m": 27,
+        "works_count": 21
+      },
+      "top_papers": [
+        {
+          "title": "A Foundation Model for Single-Cell Transcriptomes",
+          "year": 2026,
+          "venue": "Nature Methods",
+          "citations": 15,
+          "url": "https://arxiv.org/abs/2609.96922"
+        },
+        {
+          "title": "Finding Drug Targets in Tumour Microenvironments",
+          "year": 2025,
+          "venue": "ICML",
+          "citations": 5,
+          "url": "https://arxiv.org/abs/2508.74348"
+        },
+        {
+          "title": "Batch-Effect-Free Atlas Integration",
+          "year": 2024,
+          "venue": "Bioinformatics",
+          "citations": 5,
+          "url": "https://arxiv.org/abs/2403.75726"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/rohan-das",
+      "x_url": "https://x.com/rohan_das",
+      "investor_connections": [
+        {
+          "investor_name": "Abheek Anand",
+          "firm": "Peak XV Partners",
+          "firm_stage": "series_a",
+          "platform": "linkedin",
+          "date": "2026-12-02T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Leo Seow",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "linkedin",
+          "date": "2026-12-06T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Hsu Ken Ooi",
+          "firm": "Iterative",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-11-27T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Samantha Wong",
+          "firm": "Blackbird",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-11-29T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "investor_connection",
+          "date": "2026-12-06T06:00:00.000Z",
+          "detail": "Connected with Leo Seow (angel) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Connected with Abheek Anand (Peak XV Partners) on LinkedIn"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "\"A Foundation Model for Single-Cell Transcriptomes\" accepted at Nature Methods"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "Connected with Samantha Wong (Blackbird) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-27T06:00:00.000Z",
+          "detail": "Connected with Hsu Ken Ooi (Iterative) on LinkedIn"
+        }
+      ],
+      "last_checked_at": "2026-12-08T05:00:00.000Z",
+      "added_at": "2026-12-01T06:00:00.000Z"
+    },
+    {
+      "id": "r-nadia-rahman",
+      "name": "Nadia Rahman",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-nadia-rahman",
+      "title": "Assistant Professor",
+      "affiliation": {
+        "name": "Nanyang Technological University",
+        "type": "university"
+      },
+      "country": "Singapore",
+      "nexus_reason": "PhD NTU, Malaysian",
+      "fields": [
+        "Antibody design with ML",
+        "Drug-target interaction"
+      ],
+      "research_summary": "Designs antibody drugs with machine learning instead of slow lab screening. Their models suggest candidates that bind better and are easier to manufacture.",
+      "metrics": {
+        "h_index": 35,
+        "citations": 4527,
+        "citation_velocity_12m": 1880,
+        "works_count": 86
+      },
+      "top_papers": [
+        {
+          "title": "Language Models for Antibody Affinity Maturation",
+          "year": 2026,
+          "venue": "Nature Methods",
+          "citations": 831,
+          "url": "https://arxiv.org/abs/2608.56910"
+        },
+        {
+          "title": "Developability-Aware Antibody Generation",
+          "year": 2025,
+          "venue": "ICML",
+          "citations": 283,
+          "url": "https://arxiv.org/abs/2502.93873"
+        },
+        {
+          "title": "Epitope-Conditioned Antibody Design",
+          "year": 2024,
+          "venue": "Bioinformatics",
+          "citations": 383,
+          "url": "https://arxiv.org/abs/2402.47527"
+        }
+      ],
+      "coauthor_ids": [
+        "r-priya-nair"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/nadia-rahman",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Yinglan Tan",
+          "firm": "Insignia Ventures",
+          "firm_stage": "seed",
+          "platform": "x",
+          "date": "2026-11-16T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Chua Kee Lock",
+          "firm": "Vertex Ventures SEA & India",
+          "firm_stage": "series_a",
+          "platform": "linkedin",
+          "date": "2026-11-21T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "coauthor_moved",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "Co-author Priya Nair left A*STAR"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-21T06:00:00.000Z",
+          "detail": "Connected with Chua Kee Lock (Vertex Ventures SEA & India) on LinkedIn"
+        },
+        {
+          "type": "left_institution",
+          "date": "2026-11-19T06:00:00.000Z",
+          "detail": "Left NTU (Assistant Professor)"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-16T06:00:00.000Z",
+          "detail": "Connected with Yinglan Tan (Insignia Ventures) on X"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-11-16T06:00:00.000Z",
+          "detail": "Posted \"Language Models for Antibody Affinity Maturation\" on arXiv"
+        }
+      ],
+      "last_checked_at": "2026-12-08T04:00:00.000Z",
+      "added_at": "2026-11-24T06:00:00.000Z"
+    },
+    {
+      "id": "r-tom-nakamura",
+      "name": "Tom Nakamura",
+      "avatar_url": null,
+      "title": "Senior Lecturer",
+      "affiliation": {
+        "name": "University of Auckland",
+        "type": "university"
+      },
+      "country": "New Zealand",
+      "nexus_reason": "PhD U Auckland, works with AU growers",
+      "fields": [
+        "Agricultural robotics"
+      ],
+      "research_summary": "Develops robots that monitor and harvest crops in farms and greenhouses. Their systems spot ripe produce and plant disease from camera images.",
+      "metrics": {
+        "h_index": 25,
+        "citations": 1782,
+        "citation_velocity_12m": 488,
+        "works_count": 73
+      },
+      "top_papers": [
+        {
+          "title": "Ripeness Detection for Robotic Strawberry Harvesting",
+          "year": 2026,
+          "venue": "CoRL",
+          "citations": 188,
+          "url": "https://arxiv.org/abs/2607.67335"
+        },
+        {
+          "title": "Low-Cost Greenhouse Monitoring Robots",
+          "year": 2025,
+          "venue": "ICRA",
+          "citations": 174,
+          "url": "https://arxiv.org/abs/2511.45289"
+        },
+        {
+          "title": "Plant Disease Spotting from Drone Imagery",
+          "year": 2024,
+          "venue": "RSS",
+          "citations": 97,
+          "url": "https://arxiv.org/abs/2405.12490"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/tom-nakamura",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Niki Scevak",
+          "firm": "Blackbird",
+          "firm_stage": "seed",
+          "platform": "x",
+          "date": "2026-12-02T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Taryn Lim",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "linkedin",
+          "date": "2026-11-27T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Ollie Chen",
+          "firm": "Antler",
+          "firm_stage": "pre_seed",
+          "platform": "linkedin",
+          "date": "2026-12-02T06:00:00.000Z"
+        },
+        {
+          "investor_name": "Jackie Vullinghs",
+          "firm": "AirTree",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-12-02T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "investor_connection",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Connected with Niki Scevak (Blackbird) on X"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Connected with Ollie Chen (Antler) on LinkedIn"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-12-02T06:00:00.000Z",
+          "detail": "Connected with Jackie Vullinghs (AirTree) on LinkedIn"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-12-01T06:00:00.000Z",
+          "detail": "\"Ripeness Detection for Robotic Strawberry Harvesting\" accepted at CoRL"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-27T06:00:00.000Z",
+          "detail": "Connected with Taryn Lim (angel) on LinkedIn"
+        }
+      ],
+      "last_checked_at": "2026-12-08T03:00:00.000Z",
+      "added_at": "2026-11-17T06:00:00.000Z"
+    },
+    {
+      "id": "r-siew-ling-goh",
+      "name": "Siew Ling Goh",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-siew-ling-goh",
+      "title": "Associate Professor",
+      "affiliation": {
+        "name": "National University of Singapore",
+        "type": "university"
+      },
+      "country": "Singapore",
+      "nexus_reason": "PhD MIT, NUS faculty since 2015",
+      "fields": [
+        "Battery materials discovery",
+        "Generative models for crystals"
+      ],
+      "research_summary": "Uses AI to find new battery materials that charge faster and last longer. Their screening pipeline has already flagged candidates now being tested in the lab.",
+      "metrics": {
+        "h_index": 37,
+        "citations": 6421,
+        "citation_velocity_12m": 1604,
+        "works_count": 95
+      },
+      "top_papers": [
+        {
+          "title": "High-Throughput Screening of Solid Electrolytes",
+          "year": 2026,
+          "venue": "Nature Materials",
+          "citations": 1236,
+          "url": "https://arxiv.org/abs/2611.26829"
+        },
+        {
+          "title": "Active Learning for Fast-Charging Cathodes",
+          "year": 2025,
+          "venue": "npj Computational Materials",
+          "citations": 729,
+          "url": "https://arxiv.org/abs/2506.20248"
+        },
+        {
+          "title": "Sodium-Ion Anodes Found by Graph Networks",
+          "year": 2024,
+          "venue": "NeurIPS",
+          "citations": 451,
+          "url": "https://arxiv.org/abs/2410.41008"
+        }
+      ],
+      "coauthor_ids": [
+        "r-kenneth-ong"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/siew-ling-goh",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-26T06:00:00.000Z",
+          "detail": "Posted \"High-Throughput Screening of Solid Electrolytes\" on arXiv"
+        },
+        {
+          "type": "grant",
+          "date": "2026-10-12T06:00:00.000Z",
+          "detail": "Received a Google Research Scholar award"
+        }
+      ],
+      "last_checked_at": "2026-12-08T02:00:00.000Z",
+      "added_at": "2026-11-10T06:00:00.000Z"
+    },
+    {
+      "id": "r-kenneth-ong",
+      "name": "Kenneth Ong",
+      "avatar_url": null,
+      "title": "Postdoctoral Researcher",
+      "affiliation": {
+        "name": "National University of Singapore",
+        "type": "university"
+      },
+      "country": "Singapore",
+      "nexus_reason": "PhD NUS",
+      "fields": [
+        "Generative models for crystals"
+      ],
+      "research_summary": "Builds AI that invents new crystal structures with target properties, like a search engine for materials that don't exist yet.",
+      "metrics": {
+        "h_index": 11,
+        "citations": 455,
+        "citation_velocity_12m": 208,
+        "works_count": 27
+      },
+      "top_papers": [
+        {
+          "title": "CrystalDiff: Generating Stable Inorganic Crystals",
+          "year": 2026,
+          "venue": "Nature Materials",
+          "citations": 97,
+          "url": "https://arxiv.org/abs/2605.32632"
+        },
+        {
+          "title": "Property-Conditioned Materials Generation",
+          "year": 2025,
+          "venue": "npj Computational Materials",
+          "citations": 42,
+          "url": "https://arxiv.org/abs/2507.57214"
+        },
+        {
+          "title": "Symmetry-Aware Generative Models for Materials",
+          "year": 2024,
+          "venue": "NeurIPS",
+          "citations": 36,
+          "url": "https://arxiv.org/abs/2402.27866"
+        }
+      ],
+      "coauthor_ids": [
+        "r-siew-ling-goh"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/kenneth-ong",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Chua Kee Lock",
+          "firm": "Vertex Ventures SEA & India",
+          "firm_stage": "series_a",
+          "platform": "x",
+          "date": "2026-11-12T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-14T06:00:00.000Z",
+          "detail": "Posted \"CrystalDiff: Generating Stable Inorganic Crystals\" on arXiv"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-12T06:00:00.000Z",
+          "detail": "Connected with Chua Kee Lock (Vertex Ventures SEA & India) on X"
+        }
+      ],
+      "last_checked_at": "2026-12-08T01:00:00.000Z",
+      "added_at": "2026-11-03T06:00:00.000Z"
+    },
+    {
+      "id": "r-jun-hao-chua",
+      "name": "Jun Hao Chua",
+      "avatar_url": null,
+      "title": "PhD Candidate",
+      "affiliation": {
+        "name": "Nanyang Technological University",
+        "type": "university"
+      },
+      "country": "Singapore",
+      "nexus_reason": "BEng NTU, PhD at NTU",
+      "fields": [
+        "3D scene reconstruction",
+        "Video understanding"
+      ],
+      "research_summary": "Turns ordinary photos and video into detailed 3D models of rooms, buildings and streets. Useful for construction, mapping and AR without special scanners.",
+      "metrics": {
+        "h_index": 5,
+        "citations": 87,
+        "citation_velocity_12m": 27,
+        "works_count": 19
+      },
+      "top_papers": [
+        {
+          "title": "Gaussian Splatting for Large Outdoor Scenes",
+          "year": 2026,
+          "venue": "CVPR",
+          "citations": 12,
+          "url": "https://arxiv.org/abs/2606.42901"
+        },
+        {
+          "title": "Phone-Video to BIM: Reconstruction for Construction Sites",
+          "year": 2025,
+          "venue": "ICCV",
+          "citations": 7,
+          "url": "https://arxiv.org/abs/2508.70757"
+        },
+        {
+          "title": "Dynamic Scene Capture from Sparse Views",
+          "year": 2024,
+          "venue": "MICCAI",
+          "citations": 4,
+          "url": "https://arxiv.org/abs/2409.17845"
+        }
+      ],
+      "coauthor_ids": [
+        "r-marcus-teo"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/jun-hao-chua",
+      "x_url": "https://x.com/jun_hao_chua",
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-26T06:00:00.000Z",
+          "detail": "Posted \"Gaussian Splatting for Large Outdoor Scenes\" on arXiv"
+        }
+      ],
+      "last_checked_at": "2026-12-08T00:00:00.000Z",
+      "added_at": "2026-10-27T06:00:00.000Z"
+    },
+    {
+      "id": "r-mei-xuan-koh",
+      "name": "Mei Xuan Koh",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-mei-xuan-koh",
+      "title": "Research Scientist",
+      "affiliation": {
+        "name": "ByteDance Research",
+        "type": "big_tech_lab"
+      },
+      "country": "Singapore",
+      "nexus_reason": "PhD NTU, now at ByteDance Singapore",
+      "fields": [
+        "Video understanding"
+      ],
+      "research_summary": "Creates AI that can follow what is happening in long videos and answer questions about it. Applications range from retail analytics to content moderation.",
+      "metrics": {
+        "h_index": 18,
+        "citations": 757,
+        "citation_velocity_12m": 164,
+        "works_count": 40
+      },
+      "top_papers": [
+        {
+          "title": "Long-Video Question Answering with Memory Tokens",
+          "year": 2026,
+          "venue": "CVPR",
+          "citations": 165,
+          "url": "https://arxiv.org/abs/2609.33460"
+        },
+        {
+          "title": "Temporal Grounding for Retail Footage",
+          "year": 2025,
+          "venue": "ICCV",
+          "citations": 81,
+          "url": "https://arxiv.org/abs/2511.27441"
+        },
+        {
+          "title": "Efficient Action Recognition on Edge Cameras",
+          "year": 2024,
+          "venue": "MICCAI",
+          "citations": 41,
+          "url": "https://arxiv.org/abs/2407.20685"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/mei-xuan-koh",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-27T06:00:00.000Z",
+          "detail": "Posted \"Long-Video Question Answering with Memory Tokens\" on arXiv"
+        }
+      ],
+      "last_checked_at": "2026-12-08T08:00:00.000Z",
+      "added_at": "2026-10-20T06:00:00.000Z"
+    },
+    {
+      "id": "r-rajesh-iyer",
+      "name": "Rajesh Iyer",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-rajesh-iyer",
+      "title": "Assistant Professor",
+      "affiliation": {
+        "name": "National University of Singapore",
+        "type": "university"
+      },
+      "country": "Singapore",
+      "nexus_reason": "PhD CMU, NUS faculty",
+      "fields": [
+        "LLM reasoning",
+        "Retrieval-augmented generation"
+      ],
+      "research_summary": "Works on getting language models to solve multi-step problems reliably instead of guessing. Their methods cut reasoning errors on maths and coding tasks without needing a bigger model.",
+      "metrics": {
+        "h_index": 38,
+        "citations": 3245,
+        "citation_velocity_12m": 1552,
+        "works_count": 109
+      },
+      "top_papers": [
+        {
+          "title": "Verifier-Guided Search for Multi-Step Reasoning",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 709,
+          "url": "https://arxiv.org/abs/2609.37756"
+        },
+        {
+          "title": "When Do Small Models Reason? Scaling Laws for Chain-of-Thought",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 369,
+          "url": "https://arxiv.org/abs/2507.70740"
+        },
+        {
+          "title": "Self-Correcting Decoding for Program Synthesis",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 294,
+          "url": "https://arxiv.org/abs/2411.73612"
+        }
+      ],
+      "coauthor_ids": [
+        "r-wei-jie-tan"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/rajesh-iyer",
+      "x_url": "https://x.com/rajesh_iyer",
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "coauthor_moved",
+          "date": "2026-11-29T06:00:00.000Z",
+          "detail": "Co-author Wei Jie Tan left NUS"
+        },
+        {
+          "type": "new_paper",
+          "date": "2026-11-17T06:00:00.000Z",
+          "detail": "Posted \"Verifier-Guided Search for Multi-Step Reasoning\" on arXiv"
+        }
+      ],
+      "last_checked_at": "2026-12-08T07:00:00.000Z",
+      "added_at": "2026-10-13T06:00:00.000Z"
+    },
+    {
+      "id": "r-clara-wong",
+      "name": "Clara Wong",
+      "avatar_url": null,
+      "title": "AI Engineer",
+      "affiliation": {
+        "name": "AI Singapore",
+        "type": "private_lab"
+      },
+      "country": "Singapore",
+      "nexus_reason": "MSc NUS, AI Singapore SEA-LION team",
+      "fields": [
+        "Multilingual LLMs for SEA languages"
+      ],
+      "research_summary": "Trains language models that work well in Bahasa, Thai, Vietnamese and Tagalog, where most models are weak. Their open datasets are used by several regional AI teams.",
+      "metrics": {
+        "h_index": 11,
+        "citations": 278,
+        "citation_velocity_12m": 61,
+        "works_count": 47
+      },
+      "top_papers": [
+        {
+          "title": "SEA-Instruct: Instruction Tuning for Southeast Asian Languages",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 61,
+          "url": "https://arxiv.org/abs/2609.53484"
+        },
+        {
+          "title": "Tokenizer Fairness Across Low-Resource Scripts",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 37,
+          "url": "https://arxiv.org/abs/2507.46322"
+        },
+        {
+          "title": "Code-Switching Benchmarks for Malay and Indonesian",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 14,
+          "url": "https://arxiv.org/abs/2405.20552"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/clara-wong",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-09-06T06:00:00.000Z",
+          "detail": "\"SEA-Instruct: Instruction Tuning for Southeast Asian Languages\" published in NeurIPS"
+        }
+      ],
+      "last_checked_at": "2026-12-08T06:00:00.000Z",
+      "added_at": "2026-10-06T06:00:00.000Z"
+    },
+    {
+      "id": "r-daniel-seah",
+      "name": "Daniel Seah",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-daniel-seah",
+      "title": "Senior Scientist",
+      "affiliation": {
+        "name": "A*STAR Institute for Infocomm Research",
+        "type": "university"
+      },
+      "country": "Singapore",
+      "nexus_reason": "PhD ETH Zurich, A*STAR",
+      "fields": [
+        "Robot manipulation",
+        "Legged locomotion"
+      ],
+      "research_summary": "Teaches robot arms to pick up and handle unfamiliar objects, like a person sorting a messy bin. Their work reduces how much each new task has to be programmed by hand.",
+      "metrics": {
+        "h_index": 24,
+        "citations": 2628,
+        "citation_velocity_12m": 1218,
+        "works_count": 105
+      },
+      "top_papers": [
+        {
+          "title": "Grasping the Unseen: Category-Level Manipulation from Few Demos",
+          "year": 2026,
+          "venue": "CoRL",
+          "citations": 445,
+          "url": "https://arxiv.org/abs/2605.55327"
+        },
+        {
+          "title": "Tactile Feedback for Deformable Object Handling",
+          "year": 2025,
+          "venue": "ICRA",
+          "citations": 316,
+          "url": "https://arxiv.org/abs/2502.63570"
+        },
+        {
+          "title": "Language-Conditioned Bin Picking",
+          "year": 2024,
+          "venue": "RSS",
+          "citations": 159,
+          "url": "https://arxiv.org/abs/2410.26244"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/daniel-seah",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-18T06:00:00.000Z",
+          "detail": "Posted \"Grasping the Unseen: Category-Level Manipulation from Few Demos\" on arXiv"
+        }
+      ],
+      "last_checked_at": "2026-12-08T05:00:00.000Z",
+      "added_at": "2026-09-29T06:00:00.000Z"
+    },
+    {
+      "id": "r-farah-aziz",
+      "name": "Farah Aziz",
+      "avatar_url": null,
+      "title": "Researcher",
+      "affiliation": {
+        "name": "Microsoft Research Asia",
+        "type": "big_tech_lab"
+      },
+      "country": "Malaysia",
+      "nexus_reason": "BSc NUS, Malaysian, MSR Asia",
+      "fields": [
+        "LLM agents and tool use",
+        "Retrieval-augmented generation"
+      ],
+      "research_summary": "Researches AI agents that can use software tools, browse and complete tasks on their own. Focuses on making those agents dependable enough for real business workflows.",
+      "metrics": {
+        "h_index": 12,
+        "citations": 342,
+        "citation_velocity_12m": 129,
+        "works_count": 54
+      },
+      "top_papers": [
+        {
+          "title": "Planning with Tools: Reliable Agents for Spreadsheet Workflows",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 67,
+          "url": "https://arxiv.org/abs/2608.46333"
+        },
+        {
+          "title": "AgentBench-APAC: Evaluating Agents on Regional Apps",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 31,
+          "url": "https://arxiv.org/abs/2507.22969"
+        },
+        {
+          "title": "Recovering From Tool Errors in Long-Horizon Agents",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 24,
+          "url": "https://arxiv.org/abs/2404.21858"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/farah-aziz",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Leo Seow",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "linkedin",
+          "date": "2026-11-09T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-17T06:00:00.000Z",
+          "detail": "Posted \"Planning with Tools: Reliable Agents for Spreadsheet Workflows\" on arXiv"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-11-09T06:00:00.000Z",
+          "detail": "Connected with Leo Seow (angel) on LinkedIn"
+        },
+        {
+          "type": "grant",
+          "date": "2026-10-23T06:00:00.000Z",
+          "detail": "Received a Google Research Scholar award"
+        }
+      ],
+      "last_checked_at": "2026-12-08T04:00:00.000Z",
+      "added_at": "2026-09-22T06:00:00.000Z"
+    },
+    {
+      "id": "r-yi-ling-ho",
+      "name": "Yi Ling Ho",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-yi-ling-ho",
+      "title": "Research Fellow",
+      "affiliation": {
+        "name": "Nanyang Technological University",
+        "type": "university"
+      },
+      "country": "Singapore",
+      "nexus_reason": "PhD NTU",
+      "fields": [
+        "Single-cell genomics"
+      ],
+      "research_summary": "Builds models that read gene activity cell by cell to find what goes wrong in disease. Their tools help biotech teams pick better drug targets.",
+      "metrics": {
+        "h_index": 11,
+        "citations": 426,
+        "citation_velocity_12m": 86,
+        "works_count": 47
+      },
+      "top_papers": [
+        {
+          "title": "A Foundation Model for Single-Cell Transcriptomes",
+          "year": 2026,
+          "venue": "Nature Methods",
+          "citations": 87,
+          "url": "https://arxiv.org/abs/2605.38886"
+        },
+        {
+          "title": "Finding Drug Targets in Tumour Microenvironments",
+          "year": 2025,
+          "venue": "ICML",
+          "citations": 44,
+          "url": "https://arxiv.org/abs/2510.98312"
+        },
+        {
+          "title": "Batch-Effect-Free Atlas Integration",
+          "year": 2024,
+          "venue": "Bioinformatics",
+          "citations": 27,
+          "url": "https://arxiv.org/abs/2409.18473"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/yi-ling-ho",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-09-09T06:00:00.000Z",
+          "detail": "\"A Foundation Model for Single-Cell Transcriptomes\" published in Nature Methods"
+        }
+      ],
+      "last_checked_at": "2026-12-08T03:00:00.000Z",
+      "added_at": "2026-12-04T06:00:00.000Z"
+    },
+    {
+      "id": "r-marcus-teo",
+      "name": "Marcus Teo",
+      "avatar_url": null,
+      "title": "Associate Professor",
+      "affiliation": {
+        "name": "Nanyang Technological University",
+        "type": "university"
+      },
+      "country": "Singapore",
+      "nexus_reason": "PhD Oxford, NTU faculty",
+      "fields": [
+        "3D scene reconstruction",
+        "Satellite imagery analysis"
+      ],
+      "research_summary": "Turns ordinary photos and video into detailed 3D models of rooms, buildings and streets. Useful for construction, mapping and AR without special scanners.",
+      "metrics": {
+        "h_index": 39,
+        "citations": 6134,
+        "citation_velocity_12m": 1625,
+        "works_count": 128
+      },
+      "top_papers": [
+        {
+          "title": "Gaussian Splatting for Large Outdoor Scenes",
+          "year": 2026,
+          "venue": "CVPR",
+          "citations": 1092,
+          "url": "https://arxiv.org/abs/2601.91096"
+        },
+        {
+          "title": "Phone-Video to BIM: Reconstruction for Construction Sites",
+          "year": 2025,
+          "venue": "ICCV",
+          "citations": 418,
+          "url": "https://arxiv.org/abs/2507.34613"
+        },
+        {
+          "title": "Dynamic Scene Capture from Sparse Views",
+          "year": 2024,
+          "venue": "MICCAI",
+          "citations": 416,
+          "url": "https://arxiv.org/abs/2410.58360"
+        }
+      ],
+      "coauthor_ids": [
+        "r-jun-hao-chua"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/marcus-teo",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-10-24T06:00:00.000Z",
+          "detail": "\"Gaussian Splatting for Large Outdoor Scenes\" published in CVPR"
+        }
+      ],
+      "last_checked_at": "2026-12-08T02:00:00.000Z",
+      "added_at": "2026-11-27T06:00:00.000Z"
+    },
+    {
+      "id": "r-shreya-kapoor",
+      "name": "Shreya Kapoor",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-shreya-kapoor",
+      "title": "Applied Scientist",
+      "affiliation": {
+        "name": "Amazon Science",
+        "type": "big_tech_lab"
+      },
+      "country": "Singapore",
+      "nexus_reason": "PhD NUS, Amazon Singapore",
+      "fields": [
+        "Retrieval-augmented generation",
+        "Efficient LLM inference"
+      ],
+      "research_summary": "Builds systems that let AI models look things up in company documents before answering. The goal is answers that cite sources and stay accurate as the documents change.",
+      "metrics": {
+        "h_index": 19,
+        "citations": 839,
+        "citation_velocity_12m": 295,
+        "works_count": 84
+      },
+      "top_papers": [
+        {
+          "title": "Freshness-Aware Retrieval for Enterprise Question Answering",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 187,
+          "url": "https://arxiv.org/abs/2608.93907"
+        },
+        {
+          "title": "Citations That Hold Up: Evaluating Grounded Generation",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 59,
+          "url": "https://arxiv.org/abs/2501.87537"
+        },
+        {
+          "title": "Hybrid Sparse-Dense Retrieval at Scale",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 43,
+          "url": "https://arxiv.org/abs/2405.67787"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/shreya-kapoor",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "David Gowdey",
+          "firm": "Jungle Ventures",
+          "firm_stage": "series_a",
+          "platform": "linkedin",
+          "date": "2026-10-20T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-28T06:00:00.000Z",
+          "detail": "Posted \"Freshness-Aware Retrieval for Enterprise Question Answering\" on arXiv"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-10-20T06:00:00.000Z",
+          "detail": "Connected with David Gowdey (Jungle Ventures) on LinkedIn"
+        }
+      ],
+      "last_checked_at": "2026-12-08T01:00:00.000Z",
+      "added_at": "2026-11-20T06:00:00.000Z"
+    },
+    {
+      "id": "r-bryan-lee",
+      "name": "Bryan Lee",
+      "avatar_url": null,
+      "title": "Research Scientist",
+      "affiliation": {
+        "name": "Sea AI Lab",
+        "type": "private_lab"
+      },
+      "country": "Singapore",
+      "nexus_reason": "PhD NTU, Sea AI Lab",
+      "fields": [
+        "Efficient LLM inference"
+      ],
+      "research_summary": "Makes large AI models cheaper and faster to run, so they fit on smaller chips and phones. Their compression techniques cut serving costs several times over.",
+      "metrics": {
+        "h_index": 20,
+        "citations": 1530,
+        "citation_velocity_12m": 585,
+        "works_count": 66
+      },
+      "top_papers": [
+        {
+          "title": "Four-Bit Without Regret: Outlier-Aware Quantisation",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 306,
+          "url": "https://arxiv.org/abs/2602.20379"
+        },
+        {
+          "title": "Speculative Decoding on Edge NPUs",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 196,
+          "url": "https://arxiv.org/abs/2511.32376"
+        },
+        {
+          "title": "Sparse Attention Kernels for Long Contexts",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 115,
+          "url": "https://arxiv.org/abs/2403.58433"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/bryan-lee",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-10-22T06:00:00.000Z",
+          "detail": "\"Four-Bit Without Regret: Outlier-Aware Quantisation\" published in NeurIPS"
+        }
+      ],
+      "last_checked_at": "2026-12-08T00:00:00.000Z",
+      "added_at": "2026-11-13T06:00:00.000Z"
+    },
+    {
+      "id": "r-aisyah-noor",
+      "name": "Aisyah Noor",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-aisyah-noor",
+      "title": "PhD Candidate",
+      "affiliation": {
+        "name": "National University of Singapore",
+        "type": "university"
+      },
+      "country": "Indonesia",
+      "nexus_reason": "From Jakarta, PhD at NUS",
+      "fields": [
+        "Satellite imagery analysis"
+      ],
+      "research_summary": "Uses AI on satellite images to track crops, floods, shipping and construction. Their models work across the cloudy, tropical conditions common in Southeast Asia.",
+      "metrics": {
+        "h_index": 8,
+        "citations": 241,
+        "citation_velocity_12m": 82,
+        "works_count": 19
+      },
+      "top_papers": [
+        {
+          "title": "Cloud-Robust Crop Mapping for the Tropics",
+          "year": 2026,
+          "venue": "CVPR",
+          "citations": 53,
+          "url": "https://arxiv.org/abs/2606.20602"
+        },
+        {
+          "title": "Flood Extent Mapping from SAR in Southeast Asia",
+          "year": 2025,
+          "venue": "ICCV",
+          "citations": 21,
+          "url": "https://arxiv.org/abs/2501.84392"
+        },
+        {
+          "title": "Tracking Port Activity from Space",
+          "year": 2024,
+          "venue": "MICCAI",
+          "citations": 13,
+          "url": "https://arxiv.org/abs/2410.21817"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/aisyah-noor",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Arvind Shah",
+          "firm": "Angel investor",
+          "firm_stage": "angel",
+          "platform": "x",
+          "date": "2026-10-27T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-15T06:00:00.000Z",
+          "detail": "Posted \"Cloud-Robust Crop Mapping for the Tropics\" on arXiv"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-10-27T06:00:00.000Z",
+          "detail": "Connected with Arvind Shah (angel) on X"
+        }
+      ],
+      "last_checked_at": "2026-12-08T08:00:00.000Z",
+      "added_at": "2026-11-06T06:00:00.000Z"
+    },
+    {
+      "id": "r-isabella-rossi",
+      "name": "Isabella Rossi",
+      "avatar_url": null,
+      "title": "Professor",
+      "affiliation": {
+        "name": "Australian National University",
+        "type": "university"
+      },
+      "country": "Australia",
+      "nexus_reason": "ANU faculty, ARC Laureate",
+      "fields": [
+        "Perovskite solar cells",
+        "Catalyst design"
+      ],
+      "research_summary": "Works on a new class of cheaper solar cell materials and how to make them last outdoors. Their stability results are among the best reported.",
+      "metrics": {
+        "h_index": 36,
+        "citations": 4348,
+        "citation_velocity_12m": 1930,
+        "works_count": 121
+      },
+      "top_papers": [
+        {
+          "title": "Moisture-Stable Perovskite Films for Tropical Climates",
+          "year": 2026,
+          "venue": "Nature Materials",
+          "citations": 658,
+          "url": "https://arxiv.org/abs/2603.17496"
+        },
+        {
+          "title": "Scalable Coating of Perovskite Modules",
+          "year": 2025,
+          "venue": "npj Computational Materials",
+          "citations": 317,
+          "url": "https://arxiv.org/abs/2508.85945"
+        },
+        {
+          "title": "Defect Passivation for 1,000-Hour Stability",
+          "year": 2024,
+          "venue": "NeurIPS",
+          "citations": 273,
+          "url": "https://arxiv.org/abs/2401.45835"
+        }
+      ],
+      "coauthor_ids": [
+        "r-ethan-walsh"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/isabella-rossi",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-10-18T06:00:00.000Z",
+          "detail": "\"Moisture-Stable Perovskite Films for Tropical Climates\" published in Nature Materials"
+        }
+      ],
+      "last_checked_at": "2026-12-08T07:00:00.000Z",
+      "added_at": "2026-10-30T06:00:00.000Z"
+    },
+    {
+      "id": "r-jack-thompson",
+      "name": "Jack Thompson",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-jack-thompson",
+      "title": "PhD Candidate",
+      "affiliation": {
+        "name": "UNSW Sydney",
+        "type": "university"
+      },
+      "country": "Australia",
+      "nexus_reason": "BEng UNSW, PhD at UNSW",
+      "fields": [
+        "Legged locomotion"
+      ],
+      "research_summary": "Builds control software that lets four-legged and humanoid robots walk over rough ground. Their robots learn in simulation and then work on real terrain.",
+      "metrics": {
+        "h_index": 6,
+        "citations": 88,
+        "citation_velocity_12m": 24,
+        "works_count": 25
+      },
+      "top_papers": [
+        {
+          "title": "Terrain-Aware Gait Adaptation for Quadrupeds",
+          "year": 2026,
+          "venue": "CoRL",
+          "citations": 11,
+          "url": "https://arxiv.org/abs/2607.97258"
+        },
+        {
+          "title": "Learning Humanoid Balance from Motion Capture",
+          "year": 2025,
+          "venue": "ICRA",
+          "citations": 9,
+          "url": "https://arxiv.org/abs/2505.95749"
+        },
+        {
+          "title": "Rough-Terrain Locomotion with Proprioception Only",
+          "year": 2024,
+          "venue": "RSS",
+          "citations": 4,
+          "url": "https://arxiv.org/abs/2408.68774"
+        }
+      ],
+      "coauthor_ids": [
+        "r-liam-harrison"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/jack-thompson",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-23T06:00:00.000Z",
+          "detail": "Posted \"Terrain-Aware Gait Adaptation for Quadrupeds\" on arXiv"
+        }
+      ],
+      "last_checked_at": "2026-12-08T06:00:00.000Z",
+      "added_at": "2026-10-23T06:00:00.000Z"
+    },
+    {
+      "id": "r-mia-kowalski",
+      "name": "Mia Kowalski",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-mia-kowalski",
+      "title": "Lecturer",
+      "affiliation": {
+        "name": "University of Sydney",
+        "type": "university"
+      },
+      "country": "Australia",
+      "nexus_reason": "PhD U Sydney",
+      "fields": [
+        "Protein design",
+        "Drug-target interaction"
+      ],
+      "research_summary": "Uses AI to design new proteins that do specific jobs, like binding a disease target. This can shorten early drug discovery from years to months.",
+      "metrics": {
+        "h_index": 20,
+        "citations": 1319,
+        "citation_velocity_12m": 306,
+        "works_count": 76
+      },
+      "top_papers": [
+        {
+          "title": "Diffusion Models for De Novo Binder Design",
+          "year": 2026,
+          "venue": "Nature Methods",
+          "citations": 181,
+          "url": "https://arxiv.org/abs/2611.53304"
+        },
+        {
+          "title": "Designing Enzymes with Inverse Folding",
+          "year": 2025,
+          "venue": "ICML",
+          "citations": 98,
+          "url": "https://arxiv.org/abs/2511.96914"
+        },
+        {
+          "title": "Scoring Designed Proteins Before the Wet Lab",
+          "year": 2024,
+          "venue": "Bioinformatics",
+          "citations": 61,
+          "url": "https://arxiv.org/abs/2403.61828"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/mia-kowalski",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Phil Morle",
+          "firm": "Main Sequence",
+          "firm_stage": "seed",
+          "platform": "linkedin",
+          "date": "2026-10-13T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-27T06:00:00.000Z",
+          "detail": "Posted \"Diffusion Models for De Novo Binder Design\" on arXiv"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-10-13T06:00:00.000Z",
+          "detail": "Connected with Phil Morle (Main Sequence) on LinkedIn"
+        }
+      ],
+      "last_checked_at": "2026-12-08T05:00:00.000Z",
+      "added_at": "2026-10-16T06:00:00.000Z"
+    },
+    {
+      "id": "r-noah-fernando",
+      "name": "Noah Fernando",
+      "avatar_url": null,
+      "title": "Research Fellow",
+      "affiliation": {
+        "name": "University of Melbourne",
+        "type": "university"
+      },
+      "country": "Australia",
+      "nexus_reason": "PhD U Melbourne, Sri Lankan-Australian",
+      "fields": [
+        "Battery materials discovery"
+      ],
+      "research_summary": "Uses AI to find new battery materials that charge faster and last longer. Their screening pipeline has already flagged candidates now being tested in the lab.",
+      "metrics": {
+        "h_index": 13,
+        "citations": 721,
+        "citation_velocity_12m": 154,
+        "works_count": 33
+      },
+      "top_papers": [
+        {
+          "title": "High-Throughput Screening of Solid Electrolytes",
+          "year": 2026,
+          "venue": "Nature Materials",
+          "citations": 147,
+          "url": "https://arxiv.org/abs/2601.97011"
+        },
+        {
+          "title": "Active Learning for Fast-Charging Cathodes",
+          "year": 2025,
+          "venue": "npj Computational Materials",
+          "citations": 57,
+          "url": "https://arxiv.org/abs/2502.68015"
+        },
+        {
+          "title": "Sodium-Ion Anodes Found by Graph Networks",
+          "year": 2024,
+          "venue": "NeurIPS",
+          "citations": 58,
+          "url": "https://arxiv.org/abs/2402.20348"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/noah-fernando",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-09-24T06:00:00.000Z",
+          "detail": "\"High-Throughput Screening of Solid Electrolytes\" published in Nature Materials"
+        }
+      ],
+      "last_checked_at": "2026-12-08T04:00:00.000Z",
+      "added_at": "2026-10-09T06:00:00.000Z"
+    },
+    {
+      "id": "r-chloe-park",
+      "name": "Chloe Park",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-chloe-park",
+      "title": "PhD Candidate",
+      "affiliation": {
+        "name": "University of Sydney",
+        "type": "university"
+      },
+      "country": "Australia",
+      "nexus_reason": "BSc U Sydney, PhD at U Sydney",
+      "fields": [
+        "LLM agents and tool use",
+        "LLM reasoning"
+      ],
+      "research_summary": "Researches AI agents that can use software tools, browse and complete tasks on their own. Focuses on making those agents dependable enough for real business workflows.",
+      "metrics": {
+        "h_index": 6,
+        "citations": 82,
+        "citation_velocity_12m": 23,
+        "works_count": 25
+      },
+      "top_papers": [
+        {
+          "title": "Planning with Tools: Reliable Agents for Spreadsheet Workflows",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 15,
+          "url": "https://arxiv.org/abs/2602.30651"
+        },
+        {
+          "title": "AgentBench-APAC: Evaluating Agents on Regional Apps",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 5,
+          "url": "https://arxiv.org/abs/2503.32638"
+        },
+        {
+          "title": "Recovering From Tool Errors in Long-Horizon Agents",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 7,
+          "url": "https://arxiv.org/abs/2408.86684"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/chloe-park",
+      "x_url": "https://x.com/chloe_park",
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-27T06:00:00.000Z",
+          "detail": "Posted \"Planning with Tools: Reliable Agents for Spreadsheet Workflows\" on arXiv"
+        },
+        {
+          "type": "grant",
+          "date": "2026-10-16T06:00:00.000Z",
+          "detail": "Awarded an NRF Fellowship"
+        }
+      ],
+      "last_checked_at": "2026-12-08T03:00:00.000Z",
+      "added_at": "2026-10-02T06:00:00.000Z"
+    },
+    {
+      "id": "r-lucas-martin",
+      "name": "Lucas Martin",
+      "avatar_url": null,
+      "title": "Research Scientist",
+      "affiliation": {
+        "name": "Meta FAIR",
+        "type": "big_tech_lab"
+      },
+      "country": "Australia",
+      "nexus_reason": "PhD ANU, Meta FAIR, based in Sydney",
+      "fields": [
+        "3D scene reconstruction",
+        "Video understanding"
+      ],
+      "research_summary": "Turns ordinary photos and video into detailed 3D models of rooms, buildings and streets. Useful for construction, mapping and AR without special scanners.",
+      "metrics": {
+        "h_index": 18,
+        "citations": 822,
+        "citation_velocity_12m": 162,
+        "works_count": 54
+      },
+      "top_papers": [
+        {
+          "title": "Gaussian Splatting for Large Outdoor Scenes",
+          "year": 2026,
+          "venue": "CVPR",
+          "citations": 121,
+          "url": "https://arxiv.org/abs/2607.14075"
+        },
+        {
+          "title": "Phone-Video to BIM: Reconstruction for Construction Sites",
+          "year": 2025,
+          "venue": "ICCV",
+          "citations": 112,
+          "url": "https://arxiv.org/abs/2511.63571"
+        },
+        {
+          "title": "Dynamic Scene Capture from Sparse Views",
+          "year": 2024,
+          "venue": "MICCAI",
+          "citations": 61,
+          "url": "https://arxiv.org/abs/2404.23335"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/lucas-martin",
+      "x_url": null,
+      "investor_connections": [
+        {
+          "investor_name": "Rohit Sipahimalani",
+          "firm": "Temasek",
+          "firm_stage": "growth",
+          "platform": "linkedin",
+          "date": "2026-10-21T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-14T06:00:00.000Z",
+          "detail": "Posted \"Gaussian Splatting for Large Outdoor Scenes\" on arXiv"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-10-21T06:00:00.000Z",
+          "detail": "Connected with Rohit Sipahimalani (Temasek) on LinkedIn"
+        },
+        {
+          "type": "grant",
+          "date": "2026-10-20T06:00:00.000Z",
+          "detail": "Won an ARC Discovery grant"
+        }
+      ],
+      "last_checked_at": "2026-12-08T02:00:00.000Z",
+      "added_at": "2026-09-25T06:00:00.000Z"
+    },
+    {
+      "id": "r-zara-hussain",
+      "name": "Zara Hussain",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-zara-hussain",
+      "title": "Associate Professor",
+      "affiliation": {
+        "name": "UNSW Sydney",
+        "type": "university"
+      },
+      "country": "Australia",
+      "nexus_reason": "PhD UNSW, UNSW faculty",
+      "fields": [
+        "Drug-target interaction",
+        "Antibody design with ML"
+      ],
+      "research_summary": "Predicts which drug molecules will stick to which disease proteins before anything is made in a lab. Cuts the number of costly experiments needed.",
+      "metrics": {
+        "h_index": 36,
+        "citations": 5136,
+        "citation_velocity_12m": 991,
+        "works_count": 144
+      },
+      "top_papers": [
+        {
+          "title": "Structure-Aware Binding Affinity Prediction",
+          "year": 2026,
+          "venue": "Nature Methods",
+          "citations": 1032,
+          "url": "https://arxiv.org/abs/2601.43911"
+        },
+        {
+          "title": "Few-Shot Virtual Screening for Rare Targets",
+          "year": 2025,
+          "venue": "ICML",
+          "citations": 707,
+          "url": "https://arxiv.org/abs/2507.56891"
+        },
+        {
+          "title": "Benchmarking DTI Models on Unseen Proteins",
+          "year": 2024,
+          "venue": "Bioinformatics",
+          "citations": 423,
+          "url": "https://arxiv.org/abs/2402.71746"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/zara-hussain",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-09-06T06:00:00.000Z",
+          "detail": "\"Structure-Aware Binding Affinity Prediction\" published in Nature Methods"
+        }
+      ],
+      "last_checked_at": "2026-12-08T01:00:00.000Z",
+      "added_at": "2026-09-18T06:00:00.000Z"
+    },
+    {
+      "id": "r-harry-brennan",
+      "name": "Harry Brennan",
+      "avatar_url": null,
+      "title": "PhD Candidate",
+      "affiliation": {
+        "name": "Australian National University",
+        "type": "university"
+      },
+      "country": "Australia",
+      "nexus_reason": "BSc ANU, PhD at ANU",
+      "fields": [
+        "Generative models for crystals"
+      ],
+      "research_summary": "Builds AI that invents new crystal structures with target properties, like a search engine for materials that don't exist yet.",
+      "metrics": {
+        "h_index": 8,
+        "citations": 230,
+        "citation_velocity_12m": 53,
+        "works_count": 30
+      },
+      "top_papers": [
+        {
+          "title": "CrystalDiff: Generating Stable Inorganic Crystals",
+          "year": 2026,
+          "venue": "Nature Materials",
+          "citations": 53,
+          "url": "https://arxiv.org/abs/2603.44544"
+        },
+        {
+          "title": "Property-Conditioned Materials Generation",
+          "year": 2025,
+          "venue": "npj Computational Materials",
+          "citations": 27,
+          "url": "https://arxiv.org/abs/2508.24266"
+        },
+        {
+          "title": "Symmetry-Aware Generative Models for Materials",
+          "year": 2024,
+          "venue": "NeurIPS",
+          "citations": 20,
+          "url": "https://arxiv.org/abs/2402.98471"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/harry-brennan",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-26T06:00:00.000Z",
+          "detail": "Posted \"CrystalDiff: Generating Stable Inorganic Crystals\" on arXiv"
+        }
+      ],
+      "last_checked_at": "2026-12-08T00:00:00.000Z",
+      "added_at": "2026-11-30T06:00:00.000Z"
+    },
+    {
+      "id": "r-emily-zhao",
+      "name": "Emily Zhao",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-emily-zhao",
+      "title": "Associate Professor",
+      "affiliation": {
+        "name": "University of Melbourne",
+        "type": "university"
+      },
+      "country": "Australia",
+      "nexus_reason": "PhD U Melbourne, Melbourne faculty",
+      "fields": [
+        "Satellite imagery analysis",
+        "Video understanding"
+      ],
+      "research_summary": "Uses AI on satellite images to track crops, floods, shipping and construction. Their models work across the cloudy, tropical conditions common in Southeast Asia.",
+      "metrics": {
+        "h_index": 36,
+        "citations": 3694,
+        "citation_velocity_12m": 1395,
+        "works_count": 114
+      },
+      "top_papers": [
+        {
+          "title": "Cloud-Robust Crop Mapping for the Tropics",
+          "year": 2026,
+          "venue": "CVPR",
+          "citations": 783,
+          "url": "https://arxiv.org/abs/2606.13358"
+        },
+        {
+          "title": "Flood Extent Mapping from SAR in Southeast Asia",
+          "year": 2025,
+          "venue": "ICCV",
+          "citations": 408,
+          "url": "https://arxiv.org/abs/2506.38689"
+        },
+        {
+          "title": "Tracking Port Activity from Space",
+          "year": 2024,
+          "venue": "MICCAI",
+          "citations": 184,
+          "url": "https://arxiv.org/abs/2409.24276"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/emily-zhao",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-10-21T06:00:00.000Z",
+          "detail": "\"Cloud-Robust Crop Mapping for the Tropics\" published in CVPR"
+        }
+      ],
+      "last_checked_at": "2026-12-08T08:00:00.000Z",
+      "added_at": "2026-11-23T06:00:00.000Z"
+    },
+    {
+      "id": "r-ananya-rao",
+      "name": "Ananya Rao",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-ananya-rao",
+      "title": "Assistant Professor",
+      "affiliation": {
+        "name": "Indian Institute of Science",
+        "type": "university"
+      },
+      "country": "India",
+      "nexus_reason": "PhD IISc, works on Indic and SEA languages",
+      "fields": [
+        "Multilingual LLMs for SEA languages",
+        "LLM reasoning"
+      ],
+      "research_summary": "Trains language models that work well in Bahasa, Thai, Vietnamese and Tagalog, where most models are weak. Their open datasets are used by several regional AI teams.",
+      "metrics": {
+        "h_index": 38,
+        "citations": 3651,
+        "citation_velocity_12m": 1296,
+        "works_count": 82
+      },
+      "top_papers": [
+        {
+          "title": "SEA-Instruct: Instruction Tuning for Southeast Asian Languages",
+          "year": 2026,
+          "venue": "NeurIPS",
+          "citations": 744,
+          "url": "https://arxiv.org/abs/2603.82166"
+        },
+        {
+          "title": "Tokenizer Fairness Across Low-Resource Scripts",
+          "year": 2025,
+          "venue": "ICLR",
+          "citations": 493,
+          "url": "https://arxiv.org/abs/2502.50918"
+        },
+        {
+          "title": "Code-Switching Benchmarks for Malay and Indonesian",
+          "year": 2024,
+          "venue": "ACL",
+          "citations": 210,
+          "url": "https://arxiv.org/abs/2405.63444"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/ananya-rao",
+      "x_url": "https://x.com/ananya_rao",
+      "investor_connections": [
+        {
+          "investor_name": "Abheek Anand",
+          "firm": "Peak XV Partners",
+          "firm_stage": "series_a",
+          "platform": "linkedin",
+          "date": "2026-10-13T06:00:00.000Z"
+        }
+      ],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-24T06:00:00.000Z",
+          "detail": "Posted \"SEA-Instruct: Instruction Tuning for Southeast Asian Languages\" on arXiv"
+        },
+        {
+          "type": "grant",
+          "date": "2026-10-26T06:00:00.000Z",
+          "detail": "Received a Google Research Scholar award"
+        },
+        {
+          "type": "investor_connection",
+          "date": "2026-10-13T06:00:00.000Z",
+          "detail": "Connected with Abheek Anand (Peak XV Partners) on LinkedIn"
+        }
+      ],
+      "last_checked_at": "2026-12-08T07:00:00.000Z",
+      "added_at": "2026-11-16T06:00:00.000Z"
+    },
+    {
+      "id": "r-rina-santoso",
+      "name": "Rina Santoso",
+      "avatar_url": null,
+      "title": "Postdoctoral Researcher",
+      "affiliation": {
+        "name": "Nanyang Technological University",
+        "type": "university"
+      },
+      "country": "Indonesia",
+      "nexus_reason": "From Surabaya, PhD at NTU",
+      "fields": [
+        "Perovskite solar cells"
+      ],
+      "research_summary": "Works on a new class of cheaper solar cell materials and how to make them last outdoors. Their stability results are among the best reported.",
+      "metrics": {
+        "h_index": 13,
+        "citations": 537,
+        "citation_velocity_12m": 190,
+        "works_count": 56
+      },
+      "top_papers": [
+        {
+          "title": "Moisture-Stable Perovskite Films for Tropical Climates",
+          "year": 2026,
+          "venue": "Nature Materials",
+          "citations": 119,
+          "url": "https://arxiv.org/abs/2604.36434"
+        },
+        {
+          "title": "Scalable Coating of Perovskite Modules",
+          "year": 2025,
+          "venue": "npj Computational Materials",
+          "citations": 68,
+          "url": "https://arxiv.org/abs/2505.51112"
+        },
+        {
+          "title": "Defect Passivation for 1,000-Hour Stability",
+          "year": 2024,
+          "venue": "NeurIPS",
+          "citations": 35,
+          "url": "https://arxiv.org/abs/2404.12030"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/rina-santoso",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-10-20T06:00:00.000Z",
+          "detail": "\"Moisture-Stable Perovskite Films for Tropical Climates\" published in Nature Materials"
+        }
+      ],
+      "last_checked_at": "2026-12-08T06:00:00.000Z",
+      "added_at": "2026-11-09T06:00:00.000Z"
+    },
+    {
+      "id": "r-ploy-wongsakul",
+      "name": "Ploy Wongsakul",
+      "avatar_url": "https://i.pravatar.cc/150?u=r-ploy-wongsakul",
+      "title": "Lecturer",
+      "affiliation": {
+        "name": "Chulalongkorn University",
+        "type": "university"
+      },
+      "country": "Thailand",
+      "nexus_reason": "PhD Tokyo, Chulalongkorn faculty",
+      "fields": [
+        "Agricultural robotics",
+        "Sim-to-real transfer"
+      ],
+      "research_summary": "Develops robots that monitor and harvest crops in farms and greenhouses. Their systems spot ripe produce and plant disease from camera images.",
+      "metrics": {
+        "h_index": 21,
+        "citations": 1471,
+        "citation_velocity_12m": 570,
+        "works_count": 54
+      },
+      "top_papers": [
+        {
+          "title": "Ripeness Detection for Robotic Strawberry Harvesting",
+          "year": 2026,
+          "venue": "CoRL",
+          "citations": 270,
+          "url": "https://arxiv.org/abs/2604.83856"
+        },
+        {
+          "title": "Low-Cost Greenhouse Monitoring Robots",
+          "year": 2025,
+          "venue": "ICRA",
+          "citations": 159,
+          "url": "https://arxiv.org/abs/2502.54337"
+        },
+        {
+          "title": "Plant Disease Spotting from Drone Imagery",
+          "year": 2024,
+          "venue": "RSS",
+          "citations": 138,
+          "url": "https://arxiv.org/abs/2401.78614"
+        }
+      ],
+      "coauthor_ids": [],
+      "linkedin_url": "https://www.linkedin.com/in/ploy-wongsakul",
+      "x_url": null,
+      "investor_connections": [],
+      "signals": [
+        {
+          "type": "new_paper",
+          "date": "2026-11-18T06:00:00.000Z",
+          "detail": "Posted \"Ripeness Detection for Robotic Strawberry Harvesting\" on arXiv"
+        }
+      ],
+      "last_checked_at": "2026-12-08T05:00:00.000Z",
+      "added_at": "2026-11-02T06:00:00.000Z"
+    }
+  ]
+}

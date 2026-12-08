@@ -21,7 +21,7 @@ import {
   ScanEye,
 } from "lucide-react";
 
-export type NavView = "equity-signals" | "inbox" | "inbox-v2" | "associate" | "investor-tracking" | "tracking" | "reports" | "profile";
+export type NavView = "equity-signals" | "inbox" | "inbox-v2" | "associate" | "investor-tracking" | "tracking" | "reports" | "profile" | "researcher";
 
 export interface NavItem {
   label: string;
@@ -43,7 +43,7 @@ export const navItems: NavItem[] = [
   { label: "LP Signals", icon: Landmark, badge: "92" },
   { label: "Credit Signals", icon: CreditCard, badge: "15" },
   { label: "TFF", icon: Layers, collapsible: true },
-  { label: "Researcher", icon: UserSearch, badge: "84" },
+  { label: "Researcher", icon: UserSearch, badge: "84", view: "researcher" },
   { label: "Signal Source", icon: Waypoints },
   { label: "People", icon: Users },
   { label: "Companies", icon: Building2 },
