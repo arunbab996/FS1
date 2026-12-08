@@ -95,4 +95,4 @@ export const initialsOf = (name: string) =>
 export const xUrl = (handle: string) => (/^https?:\/\//.test(handle) ? handle : `https://x.com/${handle.replace(/^@/, "")}`);
 
 /** Column layout shared by the list header and rows. */
-export const ROW_GRID = "grid grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1.7fr)_56px_96px] items-center gap-5";
+export const ROW_GRID = "grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.5fr)_minmax(0,1.3fr)_56px_80px] items-center gap-5";

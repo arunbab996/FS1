@@ -5,7 +5,7 @@ import { TIER_LABEL } from "../types";
 import { InitialsAvatar, InstitutionLogo, TopicChip } from "./bits";
 
 /** One row: who, where, what they work on, and how much they're cited. */
-export function ResearcherRow({ r, onOpen, active, index, citeScale }: { r: Researcher; onOpen: () => void; active: boolean; index: number; citeScale: (n: number) => number }) {
+export function ResearcherRow({ r, onOpen, active, index }: { r: Researcher; onOpen: () => void; active: boolean; index: number }) {
   const inst = institutionOf(r);
   const startup = r.startups[0];
   const top = r.rank <= 3;
@@ -48,7 +48,7 @@ export function ResearcherRow({ r, onOpen, active, index, citeScale }: { r: Rese
       <div className="flex min-w-0 items-center gap-2.5">
         <InstitutionLogo name={inst} size={24} />
         <div className="min-w-0">
-          <p className="truncate text-[13px] text-gray-800 dark:text-neutral-200" title={inst ?? undefined}>
+          <p className="line-clamp-2 text-[13px] leading-snug text-gray-800 dark:text-neutral-200" title={inst ?? undefined}>
             {inst ?? <span className="text-gray-400">–</span>}
           </p>
           {startup && (
@@ -68,7 +68,8 @@ export function ResearcherRow({ r, onOpen, active, index, citeScale }: { r: Rese
             </TopicChip>
           </span>
         )}
-        {r.top_topics[1] && (
+        {/* A second topic only when both fit; otherwise it would show as a stub like "M…". */}
+        {r.top_topics[1] && r.top_topics[0].length + r.top_topics[1].length <= 46 && (
           <TopicChip title={r.top_topics[1]} fit>
             {r.top_topics[1]}
           </TopicChip>
@@ -78,13 +79,8 @@ export function ResearcherRow({ r, onOpen, active, index, citeScale }: { r: Rese
       {/* h-index */}
       <p className="text-right text-sm text-gray-700 tabular-nums dark:text-neutral-300">{r.h_index ?? <span className="text-gray-300">–</span>}</p>
 
-      {/* Citations last year, with a bar for scale */}
-      <div className="flex flex-col items-end gap-1">
-        <span className="text-sm font-semibold text-gray-950 tabular-nums dark:text-neutral-50">{compact(r.citations_last_year)}</span>
-        <span className="h-1 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-neutral-800">
-          <span className="block h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-500" style={{ width: `${Math.max(3, citeScale(r.citations_last_year ?? 0) * 100)}%` }} />
-        </span>
-      </div>
+      {/* Citations last year */}
+      <p className="text-right text-sm font-semibold text-gray-950 tabular-nums dark:text-neutral-50">{compact(r.citations_last_year)}</p>
 
       <ChevronRight className="pointer-events-none absolute top-1/2 right-1 h-4 w-4 -translate-y-1/2 text-gray-300 opacity-0 transition-opacity group-hover:opacity-100 dark:text-neutral-600" />
     </div>
