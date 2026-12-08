@@ -34,38 +34,6 @@ export function TopicChip({ children, title, fit }: { children: React.ReactNode;
   );
 }
 
-export function StartupChip({ name, title }: { name: string; title?: string }) {
-  return (
-    <span title={title ?? `Startup on their papers: ${name}`} className="inline-flex max-w-[150px] shrink-0 items-center gap-1 truncate rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200 ring-inset dark:bg-amber-500/15 dark:text-amber-200 dark:ring-amber-500/30">
-      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
-      <span className="truncate">{name}</span>
-    </span>
-  );
-}
-
-const iconBtn =
-  "inline-flex items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200";
-
-/** LinkedIn and X icon links, only the ones we have. */
-export function SocialIcons({ r, size = "sm" }: { r: Researcher; size?: "sm" | "md" }) {
-  const box = size === "sm" ? "h-6 w-6" : "h-8 w-8";
-  const icon = size === "sm" ? "h-3 w-3" : "h-3.5 w-3.5";
-  return (
-    <>
-      {r.linkedin_url && (
-        <a href={r.linkedin_url} target="_blank" rel="noreferrer" aria-label={`${r.name} on LinkedIn`} title="LinkedIn" onClick={(e) => e.stopPropagation()} className={`${iconBtn} ${box}`}>
-          <LinkedinIcon className={icon} />
-        </a>
-      )}
-      {r.x_handle && (
-        <a href={xUrl(r.x_handle)} target="_blank" rel="noreferrer" aria-label={`${r.name} on X`} title="X" onClick={(e) => e.stopPropagation()} className={`${iconBtn} ${box}`}>
-          <TwitterIcon className={icon} />
-        </a>
-      )}
-    </>
-  );
-}
-
 /** OpenAlex, ORCID, LinkedIn, X as labelled icon buttons (drawer header). */
 export function ProfileLinks({ r }: { r: Researcher }) {
   const links = [
