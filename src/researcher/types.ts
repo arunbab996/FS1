@@ -1,74 +1,52 @@
-/** One researcher, exactly as stored in src/data/researchers.json. */
-export type AffiliationType = "university" | "private_lab" | "big_tech_lab";
-export type FirmStage = "angel" | "pre_seed" | "seed" | "series_a" | "growth";
-export type SignalType =
-  | "investor_connection"
-  | "title_change"
-  | "left_institution"
-  | "joined_accelerator"
-  | "coauthor_moved"
-  | "new_paper"
-  | "github_org"
-  | "grant";
-
-export interface Paper {
-  title: string;
-  year: number;
-  venue: string;
-  citations: number;
-  url: string;
-}
-
-export interface InvestorConnection {
-  investor_name: string;
-  firm: string;
-  firm_stage: FirmStage;
-  platform: "linkedin" | "x";
-  date: string;
-}
-
-export interface ResearchSignal {
-  type: SignalType;
-  date: string;
-  detail: string;
-}
+/** One row of src/data/researchers.csv. Blank cells become null or an empty list. */
+export type Country = "SG" | "AU";
+export type Tier = "A" | "B" | "I" | "G" | "L";
+export type Seniority = "early" | "mid" | "senior";
 
 export interface Researcher {
-  id: string;
+  author_id: string;
+  country: Country;
+  lane: string;
+  tier: Tier;
+  /** Position within country + lane only. Never show it without the lane and country. */
+  rank: number;
   name: string;
-  avatar_url: string | null;
-  /** Job title only ("Research Fellow"). Never a paper title, never the employer. */
-  title: string;
-  affiliation: { name: string; type: AffiliationType };
-  country: string;
-  nexus_reason: string;
-  fields: string[];
-  research_summary: string;
-  metrics: { h_index: number; citations: number; citation_velocity_12m: number; works_count: number };
-  top_papers: Paper[];
-  coauthor_ids: string[];
+  openalex_url: string | null;
+  orcid: string | null;
+  seniority: Seniority | null;
+  lab: string | null;
+  current_country: string | null;
+  last_known_institutions: string[];
+  local_institutions: string[];
+  context_tags: string[];
+  startups: string[];
+  big_cos: string[];
+  local_papers: number | null;
+  local_llm_papers: number | null;
+  local_top_venue_papers: number | null;
+  first_or_last_author: number | null;
+  h_index: number | null;
+  cited_by_count: number | null;
+  citations_last_year: number | null;
+  works_count: number | null;
+  first_pub_year_seen: number | null;
+  top_topics: string[];
+  check_profile: boolean;
+  possible_duplicate: boolean;
   linkedin_url: string | null;
-  x_url: string | null;
-  investor_connections: InvestorConnection[];
-  signals: ResearchSignal[];
-  last_checked_at: string;
-  /** Optional: when we started tracking them. Falls back to last_checked_at. */
-  added_at?: string;
+  x_handle: string | null;
+  match_confidence: string | null;
+  notes: string | null;
 }
 
-export const STAGES = ["Not contacted", "Reached out", "Met", "Nurturing", "Building", "Passed"] as const;
-export type Stage = (typeof STAGES)[number];
+export const TIERS: Tier[] = ["A", "B", "I", "G", "L"];
 
-export const AFFILIATION_LABEL: Record<AffiliationType, string> = {
-  university: "University",
-  private_lab: "Private AI lab",
-  big_tech_lab: "Big tech lab",
+export const TIER_LABEL: Record<Tier, string> = {
+  A: "Top builders",
+  B: "Builders",
+  I: "Industry labs",
+  G: "Gov labs",
+  L: "Lab leads",
 };
 
-export const FIRM_STAGE_LABEL: Record<FirmStage, string> = {
-  angel: "Angel",
-  pre_seed: "Pre-seed",
-  seed: "Seed",
-  series_a: "Series A",
-  growth: "Growth",
-};
+export const COUNTRY_LABEL: Record<Country, string> = { SG: "Singapore", AU: "Australia" };
