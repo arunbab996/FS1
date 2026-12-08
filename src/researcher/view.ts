@@ -14,8 +14,32 @@ export const SIGNALS: { id: Signal; label: string; test: (r: Researcher) => bool
 
 export const SENIORITIES: Seniority[] = ["early", "mid", "senior"];
 export const SENIORITY_LABEL: Record<Seniority, string> = { early: "Early career", mid: "Mid career", senior: "Senior" };
-export const H_STEPS = [0, 10, 20, 40, 60];
-export const CITE_STEPS = [0, 100, 500, 1000, 5000];
+/** Every number on the profile can be filtered with a min and/or max. */
+export type MetricKey =
+  | "local_papers"
+  | "local_llm_papers"
+  | "local_top_venue_papers"
+  | "first_or_last_author"
+  | "h_index"
+  | "cited_by_count"
+  | "citations_last_year"
+  | "first_pub_year_seen";
+
+export const METRICS: { key: MetricKey; label: string; year?: boolean }[] = [
+  { key: "local_papers", label: "Local papers" },
+  { key: "local_llm_papers", label: "LLM papers" },
+  { key: "local_top_venue_papers", label: "Top-venue papers" },
+  { key: "first_or_last_author", label: "Led or supervised" },
+  { key: "h_index", label: "h-index" },
+  { key: "cited_by_count", label: "Total citations" },
+  { key: "citations_last_year", label: "Citations last year" },
+  { key: "first_pub_year_seen", label: "Publishing since", year: true },
+];
+
+export interface Range {
+  min: number | null;
+  max: number | null;
+}
 
 export interface Filters {
   country: Country | null;
@@ -23,15 +47,21 @@ export interface Filters {
   tiers: Tier[];
   signals: Signal[];
   seniority: Seniority[];
-  institution: string | null;
-  minH: number;
-  minCites: number;
+  institutions: string[];
+  /** Keywords; a researcher matches if any of their topics contains any keyword. */
+  topics: string[];
+  metrics: Partial<Record<MetricKey, Range>>;
   showFlagged: boolean;
 }
 
-export const NO_FILTERS: Filters = { country: null, q: "", tiers: [], signals: [], seniority: [], institution: null, minH: 0, minCites: 0, showFlagged: false };
+export const NO_FILTERS: Filters = { country: null, q: "", tiers: [], signals: [], seniority: [], institutions: [], topics: [], metrics: {}, showFlagged: false };
 
-type Group = "country" | "tiers" | "signals" | "seniority" | "institution" | "minH" | "minCites";
+/** Panel filters cleared, country and search kept. */
+export const clearPanel = (f: Filters): Filters => ({ ...NO_FILTERS, country: f.country, q: f.q });
+
+const activeRanges = (f: Filters) => Object.entries(f.metrics).filter(([, r]) => r && (r.min !== null || r.max !== null)) as [MetricKey, Range][];
+
+type Group = "country" | "tiers" | "signals" | "seniority" | "institutions" | "topics" | "metrics";
 
 export const isFlagged = (r: Researcher) => r.check_profile || r.possible_duplicate;
 export const isMatched = (r: Researcher) => !!(r.linkedin_url || r.x_handle);
@@ -43,7 +73,7 @@ export const institutionsOf = (r: Researcher) => [...new Set([...(r.lab ? [r.lab
 
 /**
  * Does a row pass every filter, except the group named in `skip`? Skipping one group is how
- * each option shows a live count. Lanes and seniority match any selected.
+ * each option shows a live count. Lanes, seniority, institutions and topics match any selected.
  */
 export function passes(r: Researcher, f: Filters, skip?: Group): boolean {
   if (!f.showFlagged && isFlagged(r)) return false;
@@ -51,9 +81,18 @@ export function passes(r: Researcher, f: Filters, skip?: Group): boolean {
   if (skip !== "tiers" && f.tiers.length && !f.tiers.includes(r.tier)) return false;
   if (skip !== "seniority" && f.seniority.length && !(r.seniority && f.seniority.includes(r.seniority))) return false;
   if (skip !== "signals" && f.signals.some((s) => !SIGNALS.find((x) => x.id === s)!.test(r))) return false;
-  if (skip !== "institution" && f.institution && !institutionsOf(r).includes(f.institution)) return false;
-  if (skip !== "minH" && f.minH && (r.h_index ?? 0) < f.minH) return false;
-  if (skip !== "minCites" && f.minCites && (r.citations_last_year ?? 0) < f.minCites) return false;
+  if (skip !== "institutions" && f.institutions.length && !institutionsOf(r).some((i) => f.institutions.includes(i))) return false;
+  if (skip !== "topics" && f.topics.length) {
+    const ts = r.top_topics.map((t) => t.toLowerCase());
+    if (!f.topics.some((k) => ts.some((t) => t.includes(k.toLowerCase())))) return false;
+  }
+  if (skip !== "metrics")
+    for (const [key, range] of activeRanges(f)) {
+      const v = r[key];
+      if (v === null) return false;
+      if (range.min !== null && v < range.min) return false;
+      if (range.max !== null && v > range.max) return false;
+    }
   const q = f.q.trim().toLowerCase();
   if (q) {
     const hay = [r.name, r.lab ?? "", ...r.local_institutions, ...r.last_known_institutions, ...r.top_topics].join(" ").toLowerCase();
@@ -64,7 +103,20 @@ export function passes(r: Researcher, f: Filters, skip?: Group): boolean {
 
 /** Number of filters set inside the Filters panel (not country or search). */
 export const panelCount = (f: Filters) =>
-  f.tiers.length + f.signals.length + f.seniority.length + (f.institution ? 1 : 0) + (f.minH ? 1 : 0) + (f.minCites ? 1 : 0) + (f.showFlagged ? 1 : 0);
+  f.tiers.length + f.signals.length + f.seniority.length + f.institutions.length + f.topics.length + activeRanges(f).length + (f.showFlagged ? 1 : 0);
+
+/** "≥ 20", "≤ 2015", "10–40" for a chip. */
+export function rangeLabel(m: (typeof METRICS)[number], r: Range) {
+  const fmt = (n: number) => (m.year ? String(n) : n.toLocaleString("en-US"));
+  if (m.year) {
+    if (r.min !== null && r.max !== null) return `${m.label} ${fmt(r.min)}–${fmt(r.max)}`;
+    return r.min !== null ? `${m.label} ${fmt(r.min)} or later` : `${m.label} ${fmt(r.max!)} or earlier`;
+  }
+  if (r.min !== null && r.max !== null) return `${m.label} ${fmt(r.min)}–${fmt(r.max)}`;
+  return r.min !== null ? `${m.label} ≥ ${fmt(r.min)}` : `${m.label} ≤ ${fmt(r.max!)}`;
+}
+
+export const metricRanges = activeRanges;
 
 export function sortRows(rows: Researcher[], key: SortKey): Researcher[] {
   const by = (n: number | null) => n ?? -1;
