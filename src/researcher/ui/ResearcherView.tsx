@@ -1,4 +1,4 @@
-import { ArrowDownUp, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowDownUp, CircleHelp, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RESEARCHERS } from "../load";
 import { TIER_LABEL, type Country } from "../types";
@@ -6,6 +6,7 @@ import { METRICS, NO_FILTERS, ROW_GRID, SENIORITY_LABEL, SIGNALS, clearPanel, me
 import "../researcher.css";
 import { RowSkeleton } from "./bits";
 import { FilterPanel } from "./FilterPanel";
+import { HelpSheet } from "./HelpSheet";
 import { ResearcherDrawer } from "./ResearcherDrawer";
 import { ResearcherRow } from "./ResearcherRow";
 
@@ -22,6 +23,7 @@ export function ResearcherView() {
   const [limit, setLimit] = useState(PAGE);
   const [openId, setOpenId] = useState<string | null>(null);
   const [panel, setPanel] = useState(false);
+  const [help, setHelp] = useState(false);
   const [loading, setLoading] = useState(true);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -64,7 +66,11 @@ export function ResearcherView() {
     ...metricRanges(f).map(([key, range]) => ({
       key: `m${key}`,
       label: rangeLabel(METRICS.find((m) => m.key === key)!, range),
-      clear: () => set({ metrics: { ...f.metrics, [key]: { min: null, max: null } } }),
+      clear: () => {
+        const metrics = { ...f.metrics };
+        delete metrics[key];
+        set({ metrics });
+      },
     })),
     ...(f.showFlagged ? [{ key: "flag", label: "Including flagged", clear: () => set({ showFlagged: false }) }] : []),
   ];
@@ -82,6 +88,7 @@ export function ResearcherView() {
                 Top AI researchers with a nexus to our markets
               </p>
             </div>
+            <div className="flex items-center gap-2">
             <div className="flex rounded-xl bg-gray-100 p-1 dark:bg-neutral-800" role="group" aria-label="Country">
               {(
                 [
@@ -94,6 +101,14 @@ export function ResearcherView() {
                   {label} <span className="ml-1 text-xs font-normal text-gray-400 tabular-nums">{n}</span>
                 </button>
               ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setHelp(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:border-gray-300 hover:text-gray-950 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:text-neutral-50"
+            >
+              <CircleHelp className="h-4 w-4" /> How to read this
+            </button>
             </div>
           </header>
 
@@ -209,6 +224,7 @@ export function ResearcherView() {
       </div>
 
       {open && <ResearcherDrawer r={open} onClose={() => setOpenId(null)} />}
+      {help && <HelpSheet onClose={() => setHelp(false)} />}
     </main>
   );
 }

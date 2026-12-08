@@ -36,9 +36,29 @@ export const METRICS: { key: MetricKey; label: string; year?: boolean }[] = [
   { key: "first_pub_year_seen", label: "Publishing since", year: true },
 ];
 
+export type RangeOp = "gte" | "lte" | "eq" | "between";
+export const RANGE_OPS: { op: RangeOp; label: string }[] = [
+  { op: "gte", label: "≥ At least" },
+  { op: "lte", label: "≤ At most" },
+  { op: "eq", label: "= Exactly" },
+  { op: "between", label: "↔ Between" },
+];
+
+/** One condition on a number: a comparison and one value, or two for "between". */
 export interface Range {
-  min: number | null;
-  max: number | null;
+  op: RangeOp;
+  a: number | null;
+  b: number | null;
+}
+
+/** The lower and upper bound a condition implies (null = open). */
+export function boundsOf(r: Range): { min: number | null; max: number | null } {
+  if (r.a === null) return { min: null, max: null };
+  if (r.op === "gte") return { min: r.a, max: null };
+  if (r.op === "lte") return { min: null, max: r.a };
+  if (r.op === "eq") return { min: r.a, max: r.a };
+  if (r.b === null) return { min: r.a, max: null };
+  return { min: Math.min(r.a, r.b), max: Math.max(r.a, r.b) };
 }
 
 export interface Filters {
@@ -59,7 +79,7 @@ export const NO_FILTERS: Filters = { country: null, q: "", tiers: [], signals: [
 /** Panel filters cleared, country and search kept. */
 export const clearPanel = (f: Filters): Filters => ({ ...NO_FILTERS, country: f.country, q: f.q });
 
-const activeRanges = (f: Filters) => Object.entries(f.metrics).filter(([, r]) => r && (r.min !== null || r.max !== null)) as [MetricKey, Range][];
+const activeRanges = (f: Filters) => Object.entries(f.metrics).filter(([, r]) => r && r.a !== null) as [MetricKey, Range][];
 
 type Group = "country" | "tiers" | "signals" | "seniority" | "institutions" | "topics" | "metrics";
 
@@ -89,9 +109,10 @@ export function passes(r: Researcher, f: Filters, skip?: Group): boolean {
   if (skip !== "metrics")
     for (const [key, range] of activeRanges(f)) {
       const v = r[key];
+      const { min, max } = boundsOf(range);
       if (v === null) return false;
-      if (range.min !== null && v < range.min) return false;
-      if (range.max !== null && v > range.max) return false;
+      if (min !== null && v < min) return false;
+      if (max !== null && v > max) return false;
     }
   const q = f.q.trim().toLowerCase();
   if (q) {
@@ -105,15 +126,12 @@ export function passes(r: Researcher, f: Filters, skip?: Group): boolean {
 export const panelCount = (f: Filters) =>
   f.tiers.length + f.signals.length + f.seniority.length + f.institutions.length + f.topics.length + activeRanges(f).length + (f.showFlagged ? 1 : 0);
 
-/** "≥ 20", "≤ 2015", "10–40" for a chip. */
+/** "h-index ≥ 20", "Publishing since 2012–2018" for a chip. */
 export function rangeLabel(m: (typeof METRICS)[number], r: Range) {
   const fmt = (n: number) => (m.year ? String(n) : n.toLocaleString("en-US"));
-  if (m.year) {
-    if (r.min !== null && r.max !== null) return `${m.label} ${fmt(r.min)}–${fmt(r.max)}`;
-    return r.min !== null ? `${m.label} ${fmt(r.min)} or later` : `${m.label} ${fmt(r.max!)} or earlier`;
-  }
-  if (r.min !== null && r.max !== null) return `${m.label} ${fmt(r.min)}–${fmt(r.max)}`;
-  return r.min !== null ? `${m.label} ≥ ${fmt(r.min)}` : `${m.label} ≤ ${fmt(r.max!)}`;
+  const { min, max } = boundsOf(r);
+  if (min !== null && max !== null) return min === max ? `${m.label} = ${fmt(min)}` : `${m.label} ${fmt(min)}–${fmt(max)}`;
+  return min !== null ? `${m.label} ≥ ${fmt(min)}` : `${m.label} ≤ ${fmt(max!)}`;
 }
 
 export const metricRanges = activeRanges;

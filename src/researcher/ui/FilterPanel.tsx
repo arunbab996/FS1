@@ -1,7 +1,8 @@
-import { Check, Search, X } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { Check, ChevronDown, Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { TIER_LABEL, TIERS, type Researcher } from "../types";
-import { METRICS, SENIORITIES, SENIORITY_LABEL, SIGNALS, clearPanel, institutionsOf, passes, type Filters, type MetricKey, type Range } from "../view";
+import { METRICS, RANGE_OPS, SENIORITIES, SENIORITY_LABEL, SIGNALS, clearPanel, institutionsOf, passes, type Filters, type MetricKey, type Range, type RangeOp } from "../view";
+import { InstitutionLogo } from "./bits";
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -112,15 +113,101 @@ function Typeahead({ label, placeholder, options, onAdd, freeText }: { label: st
   );
 }
 
+/** One number filter: pick a comparison, type a value (two values for "between"). */
 function RangeRow({ label, year, value, onChange }: { label: string; year?: boolean; value: Range | undefined; onChange: (r: Range) => void }) {
   const parse = (s: string) => (s.trim() === "" || Number.isNaN(Number(s)) ? null : Number(s));
-  const cur = value ?? { min: null, max: null };
-  const on = cur.min !== null || cur.max !== null;
+  const cur: Range = value ?? { op: "gte", a: null, b: null };
+  const on = cur.a !== null;
+  const placeholder = year ? "Year" : "Value";
   return (
-    <div className="grid grid-cols-[1fr_76px_76px] items-center gap-2">
-      <span className={`text-xs ${on ? "font-medium text-gray-950 dark:text-neutral-50" : "text-gray-600 dark:text-neutral-300"}`}>{label}</span>
-      <input type="number" inputMode="numeric" min={0} value={cur.min ?? ""} onChange={(e) => onChange({ ...cur, min: parse(e.target.value) })} placeholder={year ? "From" : "Min"} aria-label={`${label} ${year ? "from" : "minimum"}`} className={`${input} ${numInput}`} />
-      <input type="number" inputMode="numeric" min={0} value={cur.max ?? ""} onChange={(e) => onChange({ ...cur, max: parse(e.target.value) })} placeholder={year ? "To" : "Max"} aria-label={`${label} ${year ? "to" : "maximum"}`} className={`${input} ${numInput}`} />
+    <div className="grid grid-cols-[minmax(0,1fr)_112px_132px] items-center gap-2">
+      <span className={`truncate text-xs ${on ? "font-medium text-gray-950 dark:text-neutral-50" : "text-gray-600 dark:text-neutral-300"}`}>{label}</span>
+      <select
+        value={cur.op}
+        onChange={(e) => onChange({ ...cur, op: e.target.value as RangeOp })}
+        aria-label={`${label} comparison`}
+        className={`${input} cursor-pointer px-2`}
+      >
+        {RANGE_OPS.map((o) => (
+          <option key={o.op} value={o.op}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      {cur.op === "between" ? (
+        <span className="flex items-center gap-1">
+          <input type="number" inputMode="numeric" value={cur.a ?? ""} onChange={(e) => onChange({ ...cur, a: parse(e.target.value) })} placeholder="From" aria-label={`${label} from`} className={`${input} ${numInput}`} />
+          <span className="text-xs text-gray-400">–</span>
+          <input type="number" inputMode="numeric" value={cur.b ?? ""} onChange={(e) => onChange({ ...cur, b: parse(e.target.value) })} placeholder="To" aria-label={`${label} to`} className={`${input} ${numInput}`} />
+        </span>
+      ) : (
+        <input type="number" inputMode="numeric" value={cur.a ?? ""} onChange={(e) => onChange({ ...cur, a: parse(e.target.value) })} placeholder={placeholder} aria-label={`${label} value`} className={`${input} ${numInput}`} />
+      )}
+    </div>
+  );
+}
+
+/** A dropdown of every institution in the data, with a search box and counts. Multi-select. */
+function InstitutionSelect({ options, selected, onChange }: { options: [string, number][]; selected: string[]; onChange: (v: string[]) => void }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+  const list = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return options.filter(([n]) => !t || n.toLowerCase().includes(t));
+  }, [options, q]);
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={`${input} flex cursor-pointer items-center justify-between gap-2 px-2.5 text-left`}
+      >
+        <span className={selected.length ? "text-gray-900 dark:text-neutral-100" : "text-gray-400"}>
+          {selected.length ? `${selected.length} selected` : `All institutions (${options.length})`}
+        </span>
+        <ChevronDown className={`h-3.5 w-3.5 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="absolute top-full right-0 left-0 z-10 mt-1 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+          <label className="relative flex items-center border-b border-gray-100 dark:border-neutral-800">
+            <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-gray-400" />
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search institutions" aria-label="Search institutions" className="w-full bg-transparent py-2 pr-3 pl-8 text-xs text-gray-900 outline-none placeholder:text-gray-400 dark:text-neutral-100" />
+          </label>
+          <ul role="listbox" aria-multiselectable className="max-h-56 overflow-y-auto overscroll-contain py-1">
+            {list.map(([name, n]) => {
+              const on = selected.includes(name);
+              return (
+                <li key={name}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={on}
+                    onClick={() => onChange(on ? selected.filter((x) => x !== name) : [...selected, name])}
+                    className="flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-50 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                  >
+                    <span className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border ${on ? "border-gray-900 bg-gray-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950" : "border-gray-300 dark:border-neutral-600"}`}>
+                      {on && <Check className="h-2.5 w-2.5" />}
+                    </span>
+                    <InstitutionLogo name={name} size={16} />
+                    <span className="min-w-0 flex-1 truncate">{name}</span>
+                    <span className="shrink-0 text-gray-400 tabular-nums">{n}</span>
+                  </button>
+                </li>
+              );
+            })}
+            {!list.length && <li className="px-3 py-2 text-xs text-gray-400">No matching institution</li>}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -144,14 +231,14 @@ export function FilterPanel({ all, value, onChange, onClose, resultCount }: { al
       tiers: Object.fromEntries(TIERS.map((t) => [t, tierPool.filter((r) => r.tier === t).length])),
       seniority: Object.fromEntries(SENIORITIES.map((s) => [s, senPool.filter((r) => r.seniority === s).length])),
       signals: Object.fromEntries(SIGNALS.map((s) => [s.id, sigPool.filter(s.test).length])),
-      institutions: byCount(inst).filter(([n]) => !value.institutions.includes(n)),
+      institutionsAll: byCount(inst),
       topics: byCount(topics).filter(([n]) => !value.topics.includes(n)),
     };
   }, [all, value]);
 
   return (
-    <div role="dialog" aria-label="Filters" className="absolute top-full right-0 z-30 mt-2 w-[760px] max-w-[calc(100vw-3rem)] rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
-      <div className="grid grid-cols-2 gap-x-8 px-6 py-5">
+    <div role="dialog" aria-label="Filters" className="absolute top-full right-0 z-30 mt-2 w-[820px] max-w-[calc(100vw-3rem)] rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-x-8 px-6 py-5">
         <div className="space-y-5">
           <Group title="Lane">
             <div className="flex flex-wrap gap-1.5">
@@ -193,7 +280,7 @@ export function FilterPanel({ all, value, onChange, onClose, resultCount }: { al
           </Group>
 
           <Group title="Institution">
-            <Typeahead label="Search institutions" placeholder="Type a university or lab" options={counts.institutions} onAdd={(v) => v && set({ institutions: [...value.institutions, v] })} />
+            <InstitutionSelect options={counts.institutionsAll} selected={value.institutions} onChange={(institutions) => set({ institutions })} />
             <SelectedChips items={value.institutions} onRemove={(v) => set({ institutions: value.institutions.filter((x) => x !== v) })} />
           </Group>
 
