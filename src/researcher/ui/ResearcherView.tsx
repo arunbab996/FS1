@@ -52,11 +52,6 @@ export function ResearcherView() {
     const base = RESEARCHERS.filter((r) => passes(r, f, "country"));
     return { all: base.length, SG: base.filter((r) => r.country === "SG").length, AU: base.filter((r) => r.country === "AU").length };
   }, [f]);
-  // Citation bars use a log scale against the busiest researcher, so mid-range numbers stay visible.
-  const citeScale = useMemo(() => {
-    const max = Math.log1p(Math.max(1, ...RESEARCHERS.map((r) => r.citations_last_year ?? 0)));
-    return (n: number) => Math.log1p(n) / max;
-  }, []);
   const open = openId ? RESEARCHERS.find((r) => r.author_id === openId) : undefined;
   const nPanel = panelCount(f);
 
@@ -191,7 +186,7 @@ export function ResearcherView() {
             ) : (
               <>
                 {rows.slice(0, limit).map((r, i) => (
-                  <ResearcherRow key={r.author_id} r={r} index={i} citeScale={citeScale} active={r.author_id === openId} onOpen={() => setOpenId(r.author_id)} />
+                  <ResearcherRow key={r.author_id} r={r} index={i} active={r.author_id === openId} onOpen={() => setOpenId(r.author_id)} />
                 ))}
                 {rows.length > limit && (
                   <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="w-full cursor-pointer border-t border-gray-100 py-3 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-900">

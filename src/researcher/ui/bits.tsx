@@ -19,8 +19,15 @@ const PALETTES: [string, string, string][] = [
 ];
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-/** Placeholder profile picture: an animated gradient with their initials, unique per person. */
+/** Cartoon placeholder portrait (DiceBear "notionists"), the same for a person every time. */
+const cartoonUrl = (seed: string) => `https://api.dicebear.com/9.x/notionists/svg?seed=${encodeURIComponent(seed)}&scale=110&translateY=4`;
+
+/**
+ * Placeholder profile picture: a cartoon portrait on a slowly drifting gradient, unique per person.
+ * Falls back to initials on the gradient if the portrait can't load.
+ */
 export function InitialsAvatar({ r, size = 32 }: { r: Pick<Researcher, "name" | "author_id">; size?: number }) {
+  const [failed, setFailed] = useState(false);
   const h = hash(r.author_id);
   const [a, b, c] = PALETTES[h % PALETTES.length];
   const style = {
@@ -33,8 +40,8 @@ export function InitialsAvatar({ r, size = 32 }: { r: Pick<Researcher, "name" | 
     animationDelay: `-${h % 10}s`,
   } as React.CSSProperties;
   return (
-    <span style={style} className="rs-avatar relative flex shrink-0 items-center justify-center rounded-full font-semibold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.25)]" aria-hidden>
-      <span className="relative z-10">{initialsOf(r.name)}</span>
+    <span style={style} className="rs-avatar relative flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.25)]" aria-hidden>
+      {failed ? <span className="relative z-10">{initialsOf(r.name)}</span> : <img src={cartoonUrl(r.author_id)} alt="" onError={() => setFailed(true)} className="relative z-10 h-full w-full object-cover" />}
     </span>
   );
 }
