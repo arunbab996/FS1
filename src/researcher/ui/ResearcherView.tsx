@@ -2,7 +2,7 @@ import { ArrowDownUp, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RESEARCHERS } from "../load";
 import { TIER_LABEL, type Country } from "../types";
-import { NO_FILTERS, ROW_GRID, SENIORITY_LABEL, SIGNALS, compact, panelCount, passes, sortRows, type Filters, type SortKey } from "../view";
+import { METRICS, NO_FILTERS, ROW_GRID, SENIORITY_LABEL, SIGNALS, clearPanel, metricRanges, panelCount, passes, rangeLabel, sortRows, type Filters, type SortKey } from "../view";
 import "../researcher.css";
 import { RowSkeleton } from "./bits";
 import { FilterPanel } from "./FilterPanel";
@@ -59,9 +59,13 @@ export function ResearcherView() {
     ...f.tiers.map((t) => ({ key: `t${t}`, label: TIER_LABEL[t], clear: () => set({ tiers: f.tiers.filter((x) => x !== t) }) })),
     ...f.signals.map((s) => ({ key: `s${s}`, label: SIGNALS.find((x) => x.id === s)!.label, clear: () => set({ signals: f.signals.filter((x) => x !== s) }) })),
     ...f.seniority.map((s) => ({ key: `n${s}`, label: SENIORITY_LABEL[s], clear: () => set({ seniority: f.seniority.filter((x) => x !== s) }) })),
-    ...(f.institution ? [{ key: "inst", label: f.institution, clear: () => set({ institution: null }) }] : []),
-    ...(f.minH ? [{ key: "h", label: `h-index ${f.minH}+`, clear: () => set({ minH: 0 }) }] : []),
-    ...(f.minCites ? [{ key: "c", label: `${compact(f.minCites)}+ cites last yr`, clear: () => set({ minCites: 0 }) }] : []),
+    ...f.institutions.map((i) => ({ key: `i${i}`, label: i, clear: () => set({ institutions: f.institutions.filter((x) => x !== i) }) })),
+    ...f.topics.map((t) => ({ key: `p${t}`, label: `Topic: ${t}`, clear: () => set({ topics: f.topics.filter((x) => x !== t) }) })),
+    ...metricRanges(f).map(([key, range]) => ({
+      key: `m${key}`,
+      label: rangeLabel(METRICS.find((m) => m.key === key)!, range),
+      clear: () => set({ metrics: { ...f.metrics, [key]: { min: null, max: null } } }),
+    })),
     ...(f.showFlagged ? [{ key: "flag", label: "Including flagged", clear: () => set({ showFlagged: false }) }] : []),
   ];
   const anyFilter = nPanel > 0 || !!f.q.trim() || !!f.country;
@@ -151,7 +155,7 @@ export function ResearcherView() {
                     </button>
                   </span>
                 ))}
-                <button type="button" onClick={() => update({ ...NO_FILTERS, country: f.country, q: f.q })} className="cursor-pointer px-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-neutral-100">
+                <button type="button" onClick={() => update(clearPanel(f))} className="cursor-pointer px-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-neutral-100">
                   Clear all
                 </button>
               </div>
