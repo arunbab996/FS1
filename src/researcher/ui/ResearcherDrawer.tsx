@@ -1,5 +1,5 @@
 import { AlertTriangle, Radio, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { COUNTRY_LABEL, type Researcher } from "../types";
 import { compact, isMatched, rankLabel } from "../view";
 import { InitialsAvatar, ProfileLinks, TopicChip } from "./bits";
@@ -27,11 +27,21 @@ const countryName = (c: string) => (c === "SG" || c === "AU" ? COUNTRY_LABEL[c] 
 
 export function ResearcherDrawer({ r, onClose }: { r: Researcher; onClose: () => void }) {
   const scroller = useRef<HTMLDivElement>(null);
+  // Slide in after the first paint, and slide out before unmounting.
+  const [shown, setShown] = useState(false);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const close = useCallback(() => {
+    setShown(false);
+    setTimeout(onClose, 220);
+  }, [onClose]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [close]);
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
   }, [r.author_id]);
@@ -51,10 +61,17 @@ export function ResearcherDrawer({ r, onClose }: { r: Researcher; onClose: () =>
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true" aria-label={`${r.name} profile`}>
-      <button type="button" aria-label="Close profile" onClick={onClose} className="absolute inset-0 cursor-default bg-gray-950/20 dark:bg-black/40" />
-      <div className="relative flex h-full w-full max-w-[560px] flex-col bg-white shadow-2xl dark:bg-neutral-950">
+      <button
+        type="button"
+        aria-label="Close profile"
+        onClick={close}
+        className={`absolute inset-0 cursor-default bg-gray-950/20 transition-opacity duration-200 dark:bg-black/40 ${shown ? "opacity-100" : "opacity-0"}`}
+      />
+      <div
+        className={`relative flex h-full w-full max-w-[560px] flex-col bg-white shadow-2xl transition-transform duration-200 ease-out motion-reduce:transition-none dark:bg-neutral-950 ${shown ? "translate-x-0" : "translate-x-full"}`}
+      >
         <div className="flex shrink-0 justify-end px-4 pt-3">
-          <button type="button" onClick={onClose} aria-label="Close" className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-neutral-800">
+          <button type="button" onClick={close} aria-label="Close" className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-neutral-800">
             <X className="h-4 w-4" />
           </button>
         </div>

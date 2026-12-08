@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { RESEARCHERS } from "../load";
 import { TIER_LABEL, type Country } from "../types";
 import { NO_FILTERS, ROW_GRID, SENIORITY_LABEL, SIGNALS, compact, panelCount, passes, sortRows, type Filters, type SortKey } from "../view";
+import "../researcher.css";
 import { RowSkeleton } from "./bits";
 import { FilterPanel } from "./FilterPanel";
 import { ResearcherDrawer } from "./ResearcherDrawer";
@@ -51,6 +52,11 @@ export function ResearcherView() {
     const base = RESEARCHERS.filter((r) => passes(r, f, "country"));
     return { all: base.length, SG: base.filter((r) => r.country === "SG").length, AU: base.filter((r) => r.country === "AU").length };
   }, [f]);
+  // Citation bars use a log scale against the busiest researcher, so mid-range numbers stay visible.
+  const citeScale = useMemo(() => {
+    const max = Math.log1p(Math.max(1, ...RESEARCHERS.map((r) => r.citations_last_year ?? 0)));
+    return (n: number) => Math.log1p(n) / max;
+  }, []);
   const open = openId ? RESEARCHERS.find((r) => r.author_id === openId) : undefined;
   const nPanel = panelCount(f);
 
@@ -68,13 +74,13 @@ export function ResearcherView() {
   return (
     <main className="relative flex min-h-0 flex-1 flex-col bg-white dark:bg-neutral-950">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(60%_100%_at_15%_0%,rgba(147,197,253,0.18),transparent),radial-gradient(50%_100%_at_85%_0%,rgba(253,186,116,0.14),transparent)]" />
-      <div className="relative min-h-0 flex-1 overflow-y-auto">
+      <div className={`relative min-h-0 flex-1 [scrollbar-gutter:stable] ${panel ? "overflow-hidden" : "overflow-y-auto"}`}>
         <div className="mx-auto w-full max-w-[1120px] px-10 pb-16">
           <header className="flex flex-wrap items-end justify-between gap-4 pt-8 pb-5">
             <div>
               <h1 className="text-[26px] font-medium tracking-tight text-gray-950 dark:text-neutral-50">Researchers</h1>
               <p className="mt-1 text-sm text-gray-500 dark:text-neutral-400">
-                Top AI researchers with a nexus to our markets · <span className="tabular-nums">{RESEARCHERS.length.toLocaleString("en-US")}</span>
+                Top AI researchers with a nexus to our markets
               </p>
             </div>
             <div className="flex rounded-xl bg-gray-100 p-1 dark:bg-neutral-800" role="group" aria-label="Country">
@@ -184,8 +190,8 @@ export function ResearcherView() {
               </div>
             ) : (
               <>
-                {rows.slice(0, limit).map((r) => (
-                  <ResearcherRow key={r.author_id} r={r} active={r.author_id === openId} onOpen={() => setOpenId(r.author_id)} />
+                {rows.slice(0, limit).map((r, i) => (
+                  <ResearcherRow key={r.author_id} r={r} index={i} citeScale={citeScale} active={r.author_id === openId} onOpen={() => setOpenId(r.author_id)} />
                 ))}
                 {rows.length > limit && (
                   <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="w-full cursor-pointer border-t border-gray-100 py-3 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-900">

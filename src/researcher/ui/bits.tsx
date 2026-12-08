@@ -1,29 +1,56 @@
 import { BookOpen, Fingerprint } from "lucide-react";
+import { useState } from "react";
+import { GithubIcon } from "../../components/icons/GithubIcon";
 import { LinkedinIcon } from "../../components/icons/LinkedinIcon";
 import { TwitterIcon } from "../../components/icons/TwitterIcon";
+import { institutionLogoUrl } from "../logos";
 import type { Researcher } from "../types";
 import { initialsOf, xUrl } from "../view";
 
-const TONES = [
-  "from-sky-100 to-sky-200 text-sky-700 dark:from-sky-500/20 dark:to-sky-500/30 dark:text-sky-200",
-  "from-violet-100 to-violet-200 text-violet-700 dark:from-violet-500/20 dark:to-violet-500/30 dark:text-violet-200",
-  "from-emerald-100 to-emerald-200 text-emerald-700 dark:from-emerald-500/20 dark:to-emerald-500/30 dark:text-emerald-200",
-  "from-amber-100 to-amber-200 text-amber-700 dark:from-amber-500/20 dark:to-amber-500/30 dark:text-amber-200",
-  "from-rose-100 to-rose-200 text-rose-700 dark:from-rose-500/20 dark:to-rose-500/30 dark:text-rose-200",
-  "from-slate-100 to-slate-200 text-slate-700 dark:from-neutral-700 dark:to-neutral-800 dark:text-neutral-200",
+const PALETTES: [string, string, string][] = [
+  ["#60a5fa", "#a78bfa", "#f472b6"],
+  ["#34d399", "#22d3ee", "#818cf8"],
+  ["#fbbf24", "#fb7185", "#c084fc"],
+  ["#38bdf8", "#34d399", "#a3e635"],
+  ["#f472b6", "#fb923c", "#facc15"],
+  ["#818cf8", "#38bdf8", "#2dd4bf"],
+  ["#c084fc", "#f472b6", "#60a5fa"],
+  ["#2dd4bf", "#60a5fa", "#a78bfa"],
 ];
-const toneOf = (id: string) => TONES[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
+/** Placeholder profile picture: an animated gradient with their initials, unique per person. */
 export function InitialsAvatar({ r, size = 32 }: { r: Pick<Researcher, "name" | "author_id">; size?: number }) {
+  const h = hash(r.author_id);
+  const [a, b, c] = PALETTES[h % PALETTES.length];
+  const style = {
+    width: size,
+    height: size,
+    fontSize: Math.max(10, size * 0.36),
+    "--rs-a": a,
+    "--rs-b": b,
+    "--rs-c": c,
+    animationDelay: `-${h % 10}s`,
+  } as React.CSSProperties;
   return (
-    <span
-      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.36) }}
-      className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-semibold ${toneOf(r.author_id)}`}
-      aria-hidden
-    >
-      {initialsOf(r.name)}
+    <span style={style} className="rs-avatar relative flex shrink-0 items-center justify-center rounded-full font-semibold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.25)]" aria-hidden>
+      <span className="relative z-10">{initialsOf(r.name)}</span>
     </span>
   );
+}
+
+/** Institution logo, or a lettered tile when we don't know their website. */
+export function InstitutionLogo({ name, size = 20 }: { name: string | null; size?: number }) {
+  const [failed, setFailed] = useState(false);
+  const url = institutionLogoUrl(name);
+  const style = { width: size, height: size };
+  if (!url || failed)
+    return (
+      <span style={{ ...style, fontSize: size * 0.5 }} className="flex shrink-0 items-center justify-center rounded-md bg-gray-100 font-semibold text-gray-500 dark:bg-neutral-800 dark:text-neutral-400" aria-hidden>
+        {name ? name.replace(/^The /, "").charAt(0) : "·"}
+      </span>
+    );
+  return <img src={url} alt="" style={style} onError={() => setFailed(true)} className="shrink-0 rounded-md border border-gray-100 bg-white object-contain p-0.5 dark:border-neutral-700" />;
 }
 
 export function TopicChip({ children, title, fit }: { children: React.ReactNode; title?: string; fit?: boolean }) {
@@ -41,6 +68,7 @@ export function ProfileLinks({ r }: { r: Researcher }) {
     r.orcid && { href: r.orcid, label: "ORCID", icon: <Fingerprint className="h-3.5 w-3.5" /> },
     r.linkedin_url && { href: r.linkedin_url, label: "LinkedIn", icon: <LinkedinIcon className="h-3.5 w-3.5" /> },
     r.x_handle && { href: xUrl(r.x_handle), label: "X", icon: <TwitterIcon className="h-3.5 w-3.5" /> },
+    r.github_url && { href: r.github_url, label: "GitHub", icon: <GithubIcon className="h-3.5 w-3.5" /> },
   ].filter((l): l is { href: string; label: string; icon: React.ReactElement } => !!l);
   if (!links.length) return null;
   return (
