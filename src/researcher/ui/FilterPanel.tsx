@@ -73,7 +73,7 @@ export function FilterPanel({ all, value, onChange, onClose, resultCount }: { al
           </div>
         </Group>
 
-        <Group title="Classification" hint="All of">
+        <Group title="Companies on their papers">
           <div className="flex flex-wrap gap-1.5">
             {SIGNALS.map((s) => {
               const on = value.signals.includes(s.id);

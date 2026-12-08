@@ -2,17 +2,14 @@ import { COUNTRY_LABEL, TIER_LABEL, TIERS, type Country, type Researcher, type S
 
 export type SortKey = "rank" | "cites" | "h";
 
-/** Classification flags from the pipeline, plus "startup on papers". */
-export type Signal = "startup" | "rising" | "llm_focus" | "moved_to_industry" | "joined_startup" | "local_industry_lab" | "left_country";
+/**
+ * The one paper-derived signal we filter on: a small or unknown company on their recent papers.
+ * (The pipeline's context_tags are keyword guesses and are deliberately not used as filters.)
+ */
+export type Signal = "startup";
 
 export const SIGNALS: { id: Signal; label: string; test: (r: Researcher) => boolean }[] = [
   { id: "startup", label: "Startup on papers", test: (r) => r.startups.length > 0 },
-  { id: "rising", label: "Rising", test: (r) => r.context_tags.includes("rising") },
-  { id: "llm_focus", label: "LLM focus", test: (r) => r.context_tags.includes("llm_focus") },
-  { id: "moved_to_industry", label: "Moved to industry", test: (r) => r.context_tags.includes("joined_big_co") || r.context_tags.includes("academia_to_industry") },
-  { id: "joined_startup", label: "Joined a startup", test: (r) => r.context_tags.includes("joined_startup") },
-  { id: "local_industry_lab", label: "Local industry lab", test: (r) => r.context_tags.includes("local_industry_lab") },
-  { id: "left_country", label: "Left the country", test: (r) => r.context_tags.includes("left_country") },
 ];
 
 export const SENIORITIES: Seniority[] = ["early", "mid", "senior"];
@@ -46,7 +43,7 @@ export const institutionsOf = (r: Researcher) => [...new Set([...(r.lab ? [r.lab
 
 /**
  * Does a row pass every filter, except the group named in `skip`? Skipping one group is how
- * each option shows a live count. Lanes and seniority match any selected; signals must all match.
+ * each option shows a live count. Lanes and seniority match any selected.
  */
 export function passes(r: Researcher, f: Filters, skip?: Group): boolean {
   if (!f.showFlagged && isFlagged(r)) return false;
