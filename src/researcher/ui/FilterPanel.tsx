@@ -1,7 +1,7 @@
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TIER_LABEL, TIERS, type Researcher } from "../types";
-import { METRICS, RANGE_OPS, SENIORITIES, SENIORITY_LABEL, SIGNALS, clearPanel, institutionsOf, passes, type Filters, type MetricKey, type Range } from "../view";
+import { METRICS, RANGE_OPS, SENIORITIES, SENIORITY_LABEL, SIGNALS, clearPanel, institutionsOf, passes, type Filters, type MetricKey, type Range, topicTermsOf } from "../view";
 import { InstitutionLogo } from "./bits";
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
@@ -261,7 +261,7 @@ export function FilterPanel({ all, value, onChange, onClose, resultCount }: { al
     const inst = new Map<string, number>();
     for (const r of pool("institutions")) for (const i of institutionsOf(r)) inst.set(i, (inst.get(i) ?? 0) + 1);
     const topics = new Map<string, number>();
-    for (const r of pool("topics")) for (const t of r.top_topics) topics.set(t, (topics.get(t) ?? 0) + 1);
+    for (const r of pool("topics")) for (const t of topicTermsOf(r)) topics.set(t, (topics.get(t) ?? 0) + 1);
     const byCount = (m: Map<string, number>) => [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     return {
       tiers: Object.fromEntries(TIERS.map((t) => [t, tierPool.filter((r) => r.tier === t).length])),

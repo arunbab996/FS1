@@ -93,6 +93,14 @@ export const institutionsOf = (r: Researcher) => [...new Set([...(r.lab ? [r.lab
  * Does a row pass every filter, except the group named in `skip`? Skipping one group is how
  * each option shows a live count. Lanes, seniority, institutions and topics match any selected.
  */
+/**
+ * OpenAlex has no LLM topic: LLM papers get filed under "Topic Modeling" and other NLP topics.
+ * Researchers the pipeline marks as LLM-focused get this label so "LLM" works as a topic keyword.
+ */
+export const LLM_TOPIC = "Large language models (LLMs)";
+export const topicTermsOf = (r: Researcher): string[] =>
+  r.context_tags.includes("llm_focus") ? [...r.top_topics, LLM_TOPIC] : r.top_topics;
+
 export function passes(r: Researcher, f: Filters, skip?: Group): boolean {
   if (skip !== "country" && f.country && r.country !== f.country) return false;
   if (skip !== "tiers" && f.tiers.length && !f.tiers.includes(r.tier)) return false;
@@ -100,7 +108,7 @@ export function passes(r: Researcher, f: Filters, skip?: Group): boolean {
   if (skip !== "signals" && f.signals.some((s) => !SIGNALS.find((x) => x.id === s)!.test(r))) return false;
   if (skip !== "institutions" && f.institutions.length && !institutionsOf(r).some((i) => f.institutions.includes(i))) return false;
   if (skip !== "topics" && f.topics.length) {
-    const ts = r.top_topics.map((t) => t.toLowerCase());
+    const ts = topicTermsOf(r).map((t) => t.toLowerCase());
     if (!f.topics.some((k) => ts.some((t) => t.includes(k.toLowerCase())))) return false;
   }
   if (skip !== "metrics")
@@ -113,7 +121,7 @@ export function passes(r: Researcher, f: Filters, skip?: Group): boolean {
     }
   const q = f.q.trim().toLowerCase();
   if (q) {
-    const hay = [r.name, r.lab ?? "", ...r.local_institutions, ...r.last_known_institutions, ...r.top_topics].join(" ").toLowerCase();
+    const hay = [r.name, r.lab ?? "", ...r.local_institutions, ...r.last_known_institutions, ...topicTermsOf(r)].join(" ").toLowerCase();
     if (!hay.includes(q)) return false;
   }
   return true;

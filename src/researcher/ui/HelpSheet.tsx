@@ -95,7 +95,7 @@ export function HelpSheet({ onClose }: { onClose: () => void }) {
             <Term name="Institution">Their lab if they have one, otherwise the first local institution on their papers.</Term>
             <Term name="Latest institutions">Institutions on their most recent papers. Often mixes old and new affiliations.</Term>
             <Term name="Current country">Where OpenAlex last placed them. Lags 6 to 12 months, and is unreliable for people at private labs, which are often filed under the company's home country.</Term>
-            <Term name="Topics">Their main research topics, as classified by OpenAlex.</Term>
+            <Term name="Topics">Their main research topics, as classified by OpenAlex. OpenAlex has no LLM topic (LLM papers mostly land under &ldquo;Topic Modeling&rdquo;), so searching &ldquo;LLM&rdquo; matches researchers the data marks as LLM-focused.</Term>
           </Block>
 
           <Block title="Flagged profiles" intro="Included in the list like everyone else. Their profile opens with a grey warning saying which issue applies.">
