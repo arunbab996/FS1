@@ -72,7 +72,6 @@ export function ResearcherView() {
         set({ metrics });
       },
     })),
-    ...(f.showFlagged ? [{ key: "flag", label: "Including flagged", clear: () => set({ showFlagged: false }) }] : []),
   ];
   const anyFilter = nPanel > 0 || !!f.q.trim() || !!f.country;
 

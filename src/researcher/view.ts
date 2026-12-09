@@ -71,10 +71,9 @@ export interface Filters {
   /** Keywords; a researcher matches if any of their topics contains any keyword. */
   topics: string[];
   metrics: Partial<Record<MetricKey, Range>>;
-  showFlagged: boolean;
 }
 
-export const NO_FILTERS: Filters = { country: null, q: "", tiers: [], signals: [], seniority: [], institutions: [], topics: [], metrics: {}, showFlagged: false };
+export const NO_FILTERS: Filters = { country: null, q: "", tiers: [], signals: [], seniority: [], institutions: [], topics: [], metrics: {} };
 
 /** Panel filters cleared, country and search kept. */
 export const clearPanel = (f: Filters): Filters => ({ ...NO_FILTERS, country: f.country, q: f.q });
@@ -83,7 +82,6 @@ const activeRanges = (f: Filters) => Object.entries(f.metrics).filter(([, r]) =>
 
 type Group = "country" | "tiers" | "signals" | "seniority" | "institutions" | "topics" | "metrics";
 
-export const isFlagged = (r: Researcher) => r.check_profile || r.possible_duplicate;
 export const isMatched = (r: Researcher) => !!(r.linkedin_url || r.x_handle);
 export const rankLabel = (r: Researcher) => `#${r.rank} · ${TIER_LABEL[r.tier]} · ${r.country}`;
 export const institutionOf = (r: Researcher) => r.lab ?? r.local_institutions[0] ?? r.last_known_institutions[0] ?? null;
@@ -96,7 +94,6 @@ export const institutionsOf = (r: Researcher) => [...new Set([...(r.lab ? [r.lab
  * each option shows a live count. Lanes, seniority, institutions and topics match any selected.
  */
 export function passes(r: Researcher, f: Filters, skip?: Group): boolean {
-  if (!f.showFlagged && isFlagged(r)) return false;
   if (skip !== "country" && f.country && r.country !== f.country) return false;
   if (skip !== "tiers" && f.tiers.length && !f.tiers.includes(r.tier)) return false;
   if (skip !== "seniority" && f.seniority.length && !(r.seniority && f.seniority.includes(r.seniority))) return false;
@@ -124,7 +121,7 @@ export function passes(r: Researcher, f: Filters, skip?: Group): boolean {
 
 /** Number of filters set inside the Filters panel (not country or search). */
 export const panelCount = (f: Filters) =>
-  f.tiers.length + f.signals.length + f.seniority.length + f.institutions.length + f.topics.length + activeRanges(f).length + (f.showFlagged ? 1 : 0);
+  f.tiers.length + f.signals.length + f.seniority.length + f.institutions.length + f.topics.length + activeRanges(f).length;
 
 /** "h-index ≥ 20", "Publishing since 2012–2018" for a chip. */
 export function rangeLabel(m: (typeof METRICS)[number], r: Range) {

@@ -98,7 +98,7 @@ export function HelpSheet({ onClose }: { onClose: () => void }) {
             <Term name="Topics">Their main research topics, as classified by OpenAlex.</Term>
           </Block>
 
-          <Block title="Flagged profiles" intro="Hidden by default. Turn on “Show flagged profiles” in Filters to include them.">
+          <Block title="Flagged profiles" intro="Included in the list like everyone else. Their profile opens with a grey warning saying which issue applies.">
             <Term name="May be merged">1,000+ papers or an h-index over 150 usually means OpenAlex has combined several people into one profile.</Term>
             <Term name="Possible duplicate">Another row has the same name, institution and topics under a different ID. May be one person split in two.</Term>
           </Block>
