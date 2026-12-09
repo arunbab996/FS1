@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { COUNTRY_LABEL, type Researcher } from "../types";
 import { compact, isMatched, rankLabel } from "../view";
 import { InitialsAvatar, ProfileLinks, TopicChip } from "./bits";
+import { LatestPapers } from "./LatestPapers";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -102,6 +103,11 @@ export function ResearcherDrawer({ r, onClose }: { r: Researcher; onClose: () =>
               </div>
             </div>
           </div>
+
+          {/* Latest papers: what they're working on now */}
+          <Section title="Latest papers">
+            <LatestPapers authorId={r.author_id} openalexUrl={r.openalex_url} />
+          </Section>
 
           {/* 2. Where they are */}
           {hasWhere ? (
