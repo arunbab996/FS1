@@ -338,22 +338,12 @@ export function FilterPanel({ all, value, onChange, onClose, resultCount }: { al
       </div>
 
       <div className="flex items-center justify-between gap-4 rounded-b-2xl border-t border-gray-100 bg-gray-50/70 px-6 py-3 dark:border-neutral-800 dark:bg-neutral-900">
-        <label className="flex cursor-pointer items-center gap-2.5 text-xs text-gray-700 select-none dark:text-neutral-200">
-          <span className="relative inline-flex shrink-0">
-            <input type="checkbox" role="switch" checked={value.showFlagged} onChange={(e) => set({ showFlagged: e.target.checked })} className="peer sr-only" />
-            <span className="h-5 w-9 rounded-full bg-gray-200 transition-colors peer-checked:bg-gray-900 peer-focus-visible:ring-2 peer-focus-visible:ring-gray-400 dark:bg-neutral-700 dark:peer-checked:bg-neutral-100" />
-            <span className="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4 dark:peer-checked:bg-neutral-950" />
-          </span>
-          <span title="Possibly merged or duplicated in OpenAlex">Show flagged profiles</span>
-        </label>
-        <span className="flex items-center gap-4">
-          <button type="button" onClick={() => onChange(clearPanel(value))} className="cursor-pointer text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-neutral-100">
-            Reset
-          </button>
-          <button type="button" onClick={onClose} className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gray-950 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-gray-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white">
-            <Check className="h-3.5 w-3.5" /> Show {resultCount} {resultCount === 1 ? "researcher" : "researchers"}
-          </button>
-        </span>
+            <button type="button" onClick={() => onChange(clearPanel(value))} className="cursor-pointer text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-neutral-100">
+              Reset
+            </button>
+            <button type="button" onClick={onClose} className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gray-950 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-gray-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white">
+              <Check className="h-3.5 w-3.5" /> Show {resultCount} {resultCount === 1 ? "researcher" : "researchers"}
+            </button>
       </div>
     </div>
   );
