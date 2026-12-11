@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Researchers someone has tracked from the Evertrace view, by id → ISO date.
+ * Researchers someone has tracked from the Discover view, by id → ISO date.
  * Kept in this browser only (prototype); a real build would write this to the database.
  */
 const KEY = "fs_researcher_tracked_v1";
