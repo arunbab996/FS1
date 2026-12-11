@@ -8,7 +8,7 @@ import { InitialsAvatar, InstitutionLogo, TopicChip } from "./bits";
 export function ResearcherRow({ r, onOpen, active, index }: { r: Researcher; onOpen: () => void; active: boolean; index: number }) {
   const inst = institutionOf(r);
   const startup = r.startups[0];
-  const top = r.rank <= 3;
+  const top = r.rank > 0 && r.rank <= 3;
   return (
     <div
       role="button"
@@ -30,13 +30,19 @@ export function ResearcherRow({ r, onOpen, active, index }: { r: Researcher; onO
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-gray-950 dark:text-neutral-50">{r.name}</p>
           <p className="flex min-w-0 items-center gap-1.5 text-xs text-gray-500 dark:text-neutral-400">
-            <span
-              className={`shrink-0 rounded px-1 font-semibold tabular-nums ${
-                top ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200" : "bg-gray-100 text-gray-600 dark:bg-neutral-800 dark:text-neutral-300"
-              }`}
-            >
-              #{r.rank}
-            </span>
+            {r.source === "evertrace" ? (
+              <span className="shrink-0 rounded bg-violet-100 px-1 font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-200" title="Tracked from Evertrace. Not ranked yet.">
+                Evertrace
+              </span>
+            ) : (
+              <span
+                className={`shrink-0 rounded px-1 font-semibold tabular-nums ${
+                  top ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200" : "bg-gray-100 text-gray-600 dark:bg-neutral-800 dark:text-neutral-300"
+                }`}
+              >
+                #{r.rank}
+              </span>
+            )}
             <span className="truncate">
               {TIER_LABEL[r.tier]} · {r.country}
             </span>

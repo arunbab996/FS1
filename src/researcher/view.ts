@@ -83,7 +83,8 @@ const activeRanges = (f: Filters) => Object.entries(f.metrics).filter(([, r]) =>
 type Group = "country" | "tiers" | "signals" | "seniority" | "institutions" | "topics" | "metrics";
 
 export const isMatched = (r: Researcher) => !!(r.linkedin_url || r.x_handle);
-export const rankLabel = (r: Researcher) => `#${r.rank} · ${TIER_LABEL[r.tier]} · ${r.country}`;
+export const rankLabel = (r: Researcher) =>
+  r.source === "evertrace" ? `From Evertrace · ${TIER_LABEL[r.tier]} · ${r.country}` : `#${r.rank} · ${TIER_LABEL[r.tier]} · ${r.country}`;
 export const institutionOf = (r: Researcher) => r.lab ?? r.local_institutions[0] ?? r.last_known_institutions[0] ?? null;
 export const countryName = (c: Country) => COUNTRY_LABEL[c];
 /** Institutions that tie someone to our markets: their lab plus local institutions. */
@@ -146,6 +147,8 @@ export function sortRows(rows: Researcher[], key: SortKey): Researcher[] {
   return [...rows].sort((a, b) => {
     if (key === "cites") return by(b.citations_last_year) - by(a.citations_last_year) || a.rank - b.rank;
     if (key === "h") return by(b.h_index) - by(a.h_index) || a.rank - b.rank;
+    // Newly tracked researchers (not ranked yet) first, newest first.
+    if (a.source || b.source) return a.source && b.source ? (b.tracked_at ?? "").localeCompare(a.tracked_at ?? "") : a.source ? -1 : 1;
     // Rank is only meaningful within a lane and country, so group by lane, then rank, then country.
     return TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.rank - b.rank || a.country.localeCompare(b.country);
   });
