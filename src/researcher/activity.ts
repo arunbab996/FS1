@@ -7,7 +7,7 @@ import type { Researcher } from "./types";
  * (an h-index rise ends at their actual h-index, a move names an institution from their
  * profile) but the changes themselves are made up. A live feed would diff weekly OpenAlex
  * snapshots and read investor connections from the LinkedIn/X tracking.
- * "Tracked" events are real: they come from the Track button in the Evertrace view.
+ * "Tracked" events are real: they come from the Track button in the Discover view.
  */
 export type ActivityKind = "h_index" | "citations" | "moved" | "topic" | "papers" | "investor" | "tracked";
 

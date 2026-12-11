@@ -40,7 +40,7 @@ export function ResearcherView() {
 
   const tabs: [View, string, number | null][] = [
     ["activity", "Activity", null],
-    ["new", "New from Evertrace", toReview],
+    ["new", "Discover", toReview],
     ["database", "Database", inDatabase],
   ];
 

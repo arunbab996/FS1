@@ -53,7 +53,7 @@ export function HelpSheet({ onClose }: { onClose: () => void }) {
         <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-10">
           <Block title="The three views">
             <Term name="Activity">What changed on researchers&rsquo; profiles in the last 30 days: h-index rises, citation milestones, new institutions and topics, new papers, connections with investors, and who was just tracked. In this demo, everything except &ldquo;Tracked&rdquo; is sample data generated from each person&rsquo;s real numbers.</Term>
-            <Term name="New from Evertrace">New researchers surfaced by our data provider, Evertrace, with why they surfaced. Review each one and hit Track to add them to the database. The people shown in this demo are fictional.</Term>
+            <Term name="Discover">New researchers surfaced by our data provider, Evertrace, with why they surfaced. Review each one and hit Track to add them to the database. The people shown in this demo are fictional.</Term>
             <Term name="Database">Everyone we follow: the ranked list below, plus anyone tracked from Evertrace (marked &ldquo;Evertrace&rdquo;, not ranked yet).</Term>
           </Block>
 
