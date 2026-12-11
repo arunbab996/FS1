@@ -26,7 +26,7 @@ function Field({ label, items }: { label: string; items: string[] }) {
 
 const countryName = (c: string) => (c === "SG" || c === "AU" ? COUNTRY_LABEL[c] : c);
 
-export function ResearcherDrawer({ r, onClose }: { r: Researcher; onClose: () => void }) {
+export function ResearcherDrawer({ r, onClose, extra }: { r: Researcher; onClose: () => void; extra?: React.ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
   // Slide in after the first paint, and slide out before unmounting.
   const [shown, setShown] = useState(false);
@@ -104,10 +104,14 @@ export function ResearcherDrawer({ r, onClose }: { r: Researcher; onClose: () =>
             </div>
           </div>
 
-          {/* Latest papers: what they're working on now */}
-          <Section title="Latest papers">
-            <LatestPapers authorId={r.author_id} openalexUrl={r.openalex_url} />
-          </Section>
+          {extra}
+
+          {/* Latest papers: what they're working on now (needs an OpenAlex profile) */}
+          {r.openalex_url && (
+            <Section title="Latest papers">
+              <LatestPapers authorId={r.author_id} openalexUrl={r.openalex_url} />
+            </Section>
+          )}
 
           {/* 2. Where they are */}
           {hasWhere ? (

@@ -39,6 +39,10 @@ export interface Researcher {
   github_url: string | null;
   match_confidence: string | null;
   notes: string | null;
+  /** Set for researchers that came from Evertrace and were tracked into the database. */
+  source?: "evertrace";
+  /** When someone hit Track on them (ISO date). */
+  tracked_at?: string;
 }
 
 export const TIERS: Tier[] = ["A", "B", "I", "G", "L"];
