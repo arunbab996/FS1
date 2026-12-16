@@ -1,12 +1,10 @@
-import { ArrowDownRight, ArrowUpRight, Briefcase, Building2, Check, ChevronDown, GitFork, LogOut, MapPin, Rocket, Search, Sparkles, Star, UserPen, Users, type LucideIcon } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Check, ChevronDown, GitFork, MapPin, Search, Star, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { LinkedinIcon } from "../../components/icons/LinkedinIcon";
-import { companyLogoUrl, personPhotoUrl } from "../../utils/avatars";
-import { PASSED_DEALS, PASSED_SIGNALS, PORTFOLIO_COMPANIES, TRACKED_COMPANIES, TRACKED_PEOPLE, type TractionCompany, type TractionPerson } from "../traction";
+import { companyLogoUrl } from "../../utils/avatars";
+import { PASSED_DEALS, PORTFOLIO_COMPANIES, TRACKED_COMPANIES, type TractionCompany } from "../traction";
 import { CountChips, EmptyFeed, StickyFilters } from "./feedBits";
 
-type Kind = "people" | "companies";
-type List = "passed-signals" | "tracked-people" | "passed-deals" | "tracked-companies" | "portfolio" | "oss";
+type List = "passed-deals" | "tracked-companies" | "portfolio" | "oss";
 
 /** The signed-in user, for "Added by me". */
 const ME = "Arun Baburaj";
@@ -30,24 +28,6 @@ function when(s: string | null) {
   if (days < 35) return `${Math.round(days / 7)}w ago`;
   const sameYear = d.getFullYear() === new Date().getFullYear();
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
-}
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
-/** What changed on a person, as an icon, a tone and a short label. */
-function personChange(text: string): { icon: LucideIcon; tone: string; label: string } {
-  const joined = text.match(/^Started working at (.+)$/i);
-  if (/started a new company/i.test(text)) return { icon: Rocket, tone: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300", label: "Started a company" };
-  if (joined) return { icon: Briefcase, tone: "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300", label: `Joined ${joined[1]}` };
-  if (/left/i.test(text)) return { icon: LogOut, tone: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300", label: "Left their job" };
-  return { icon: UserPen, tone: "bg-gray-100 text-gray-600 dark:bg-neutral-800 dark:text-neutral-300", label: "Updated profile" };
 }
 
 /** "16.82% Web Traffic Momentum" → +16.8% · Web traffic, rising. */
@@ -94,24 +74,6 @@ function ToggleChip({ on, label, onChange }: { on: boolean; label: string; onCha
   );
 }
 
-function PersonPhoto({ p }: { p: TractionPerson }) {
-  const tone = p.score === null ? "" : p.score >= 70 ? "bg-emerald-500" : p.score >= 55 ? "bg-amber-400" : "bg-gray-400";
-  return (
-    <span className="relative shrink-0">
-      {p.photo ? (
-        <img src={personPhotoUrl(p.id)} alt="" className="h-10 w-10 rounded-full object-cover" />
-      ) : (
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-gray-100 to-gray-200 text-xs font-semibold text-gray-600 dark:from-neutral-800 dark:to-neutral-700 dark:text-neutral-300">{initials(p.name)}</span>
-      )}
-      {p.score !== null && (
-        <span title={`Signal score ${p.score}`} className={`absolute -right-1.5 -bottom-1 rounded-full px-1 text-[10px] leading-4 font-semibold text-white tabular-nums ring-2 ring-white dark:ring-neutral-950 ${tone}`}>
-          {p.score}
-        </span>
-      )}
-    </span>
-  );
-}
-
 function CompanyLogo({ co }: { co: TractionCompany }) {
   const [failed, setFailed] = useState(false);
   const src = co.domain && !failed ? `https://www.google.com/s2/favicons?domain=${co.domain}&sz=128` : companyLogoUrl(co.name);
@@ -127,7 +89,6 @@ function AddedBy({ by, on }: { by: string | null; on: string }) {
   );
 }
 
-const PEOPLE_GRID = "grid grid-cols-[minmax(0,2.2fr)_minmax(0,1.5fr)_minmax(0,1fr)_84px_110px_40px] items-center gap-4";
 const COMPANY_GRID = "grid grid-cols-[minmax(0,2fr)_minmax(0,1.7fr)_minmax(0,0.9fr)_84px_110px_40px] items-center gap-4";
 
 function TableHead({ grid, cols }: { grid: string; cols: [string, string?][] }) {
@@ -138,53 +99,6 @@ function TableHead({ grid, cols }: { grid: string; cols: [string, string?][] }) 
           {c}
         </span>
       ))}
-    </div>
-  );
-}
-
-function PersonRow({ p, onToggle }: { p: TractionPerson; onToggle: () => void }) {
-  const change = personChange(p.highlights[0] ?? "");
-  const Icon = change.icon;
-  return (
-    <div data-traction-row={p.id} className={`${PEOPLE_GRID} px-4 py-3 transition-opacity hover:bg-gray-50/70 dark:hover:bg-neutral-900/60 ${p.active ? "" : "opacity-50"}`}>
-      <div className="flex min-w-0 items-center gap-3">
-        <PersonPhoto p={p} />
-        <div className="min-w-0">
-          <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-gray-950 dark:text-neutral-50">
-            <span className="truncate">{p.name}</span>
-            <a href={`https://www.linkedin.com/in/${p.id}`} target="_blank" rel="noreferrer" aria-label={`${p.name} on LinkedIn`} className="shrink-0 text-gray-400 hover:text-[#0a66c2]">
-              <LinkedinIcon className="h-3.5 w-3.5" />
-            </a>
-            {p.isSignal && (
-              <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-violet-50 px-1.5 text-[11px] font-medium text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
-                <Sparkles className="h-3 w-3" /> Signal
-              </span>
-            )}
-          </p>
-          <p className="truncate text-xs text-gray-500 dark:text-neutral-400" title={p.headline}>
-            {p.headline}
-          </p>
-        </div>
-      </div>
-      <div className="min-w-0">
-        <span className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${change.tone}`} title={p.highlights.join(" · ")}>
-          <Icon className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{change.label}</span>
-        </span>
-      </div>
-      <p className="flex min-w-0 items-center gap-1 text-xs text-gray-600 dark:text-neutral-300">
-        <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
-        <span className="truncate" title={p.location}>
-          {p.location}
-        </span>
-      </p>
-      <p className="text-right text-xs text-gray-700 dark:text-neutral-300" title={`Changed ${p.changeOn} · last checked ${p.lastWatched}`}>
-        {when(p.changeOn)}
-      </p>
-      <AddedBy by={p.addedBy} on={p.addedOn} />
-      <div className="flex justify-end">
-        <Switch on={p.active} label={`Watch ${p.name}`} onChange={onToggle} />
-      </div>
     </div>
   );
 }
@@ -247,41 +161,29 @@ function CompanyRow({ c, onToggle }: { c: TractionCompany; onToggle: () => void 
 
 /* ---------- view ---------- */
 
-const LISTS: Record<Kind, { id: List; label: string }[]> = {
-  people: [
-    { id: "passed-signals", label: "Passed signals" },
-    { id: "tracked-people", label: "Tracked" },
-  ],
-  companies: [
-    { id: "passed-deals", label: "Passed deals" },
-    { id: "tracked-companies", label: "Tracked" },
-    { id: "portfolio", label: "Portfolio" },
-    { id: "oss", label: "Open source" },
-  ],
-};
+const LISTS: { id: List; label: string }[] = [
+  { id: "passed-deals", label: "Passed deals" },
+  { id: "tracked-companies", label: "Tracked" },
+  { id: "portfolio", label: "Portfolio" },
+  { id: "oss", label: "Open source" },
+];
 
 const HINT: Record<List, string> = {
-  "passed-signals": "People we passed on, re-checked for job and profile changes.",
-  "tracked-people": "People the team chose to follow.",
   "passed-deals": "Companies we passed on, re-checked for traffic, headcount and app growth.",
   "tracked-companies": "Companies the team chose to follow.",
   portfolio: "Our portfolio, watched for the same signals.",
   oss: "Open source projects, watched for stars, forks and releases.",
 };
 
-/** Traction: people and companies we passed on or follow, re-watched for changes. */
+/** Traction: companies we passed on, follow or own, re-watched for growth. People now live in Scout. */
 export function TractionView() {
-  const [kind, setKind] = useState<Kind>("people");
-  const [list, setList] = useState<List>("passed-signals");
+  const [list, setList] = useState<List>("passed-deals");
   const [q, setQ] = useState("");
   const [user, setUser] = useState("");
   const [mine, setMine] = useState(false);
-  const [signals, setSignals] = useState(false);
   const [paused, setPaused] = useState(false);
   const [toast, setToast] = useState<{ text: string; undo: () => void } | null>(null);
-
-  const [people, setPeople] = useState<Record<string, TractionPerson[]>>({ "passed-signals": PASSED_SIGNALS, "tracked-people": TRACKED_PEOPLE });
-  const [companies, setCompanies] = useState<Record<string, TractionCompany[]>>({ "passed-deals": PASSED_DEALS, "tracked-companies": TRACKED_COMPANIES, portfolio: PORTFOLIO_COMPANIES, oss: [] });
+  const [companies, setCompanies] = useState<Record<List, TractionCompany[]>>({ "passed-deals": PASSED_DEALS, "tracked-companies": TRACKED_COMPANIES, portfolio: PORTFOLIO_COMPANIES, oss: [] });
 
   useEffect(() => {
     if (!toast) return;
@@ -293,65 +195,45 @@ export function TractionView() {
     setQ("");
     setUser("");
     setMine(false);
-    setSignals(false);
     setPaused(false);
   }
-  const switchKind = (k: Kind) => {
-    setKind(k);
-    setList(LISTS[k][0].id);
-    reset();
-  };
 
-  const rows: (TractionPerson | TractionCompany)[] = useMemo(() => (kind === "people" ? people[list] ?? [] : companies[list] ?? []), [kind, list, people, companies]);
+  const rows = companies[list];
   const users = useMemo(() => [...new Set(rows.map((r) => r.addedBy).filter(Boolean) as string[])].sort(), [rows]);
   const needle = q.trim().toLowerCase();
   const shown = rows.filter((r) => {
-    const text = "headline" in r ? `${r.name} ${r.headline} ${r.location}` : `${r.name} ${r.domain ?? ""} ${r.description}`;
-    if (needle && !text.toLowerCase().includes(needle)) return false;
+    if (needle && !`${r.name} ${r.domain ?? ""} ${r.description}`.toLowerCase().includes(needle)) return false;
     if (user && r.addedBy !== user) return false;
     if (mine && r.addedBy !== ME) return false;
-    if (signals && !("isSignal" in r && r.isSignal)) return false;
     return paused || r.active;
   });
   const pausedCount = rows.filter((r) => !r.active).length;
-
-  const counts = (k: Kind) => LISTS[k].map((l) => ({ ...l, count: (k === "people" ? people[l.id] : companies[l.id])?.filter((r) => r.active).length ?? 0 }));
+  const counts = LISTS.map((l) => ({ ...l, count: companies[l.id].filter((r) => r.active).length }));
 
   function toggle(id: string) {
     const target = rows.find((r) => r.id === id);
     if (!target) return;
-    const apply = () => {
-      if (kind === "people") setPeople((s) => ({ ...s, [list]: s[list].map((r) => (r.id === id ? { ...r, active: !r.active } : r)) }));
-      else setCompanies((s) => ({ ...s, [list]: s[list].map((r) => (r.id === id ? { ...r, active: !r.active } : r)) }));
-    };
+    const apply = () => setCompanies((s) => ({ ...s, [list]: s[list].map((r) => (r.id === id ? { ...r, active: !r.active } : r)) }));
     apply();
     if (target.active) setToast({ text: `Paused ${target.name}`, undo: apply });
   }
 
-  const seg = (on: boolean) =>
-    `inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${on ? "bg-white text-gray-950 shadow-sm dark:bg-neutral-950 dark:text-neutral-50" : "text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-neutral-100"}`;
-  const tracked = list === "tracked-people" || list === "tracked-companies";
-  const noun = kind === "people" ? "people" : "companies";
+  const tracked = list === "tracked-companies";
 
   return (
     <div className="mx-auto max-w-[1120px] px-10 pb-16">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex rounded-xl bg-gray-100 p-1 dark:bg-neutral-800" role="group" aria-label="People or companies">
-          <button type="button" aria-pressed={kind === "people"} onClick={() => switchKind("people")} className={seg(kind === "people")}>
-            <Users className="h-4 w-4" /> People
-          </button>
-          <button type="button" aria-pressed={kind === "companies"} onClick={() => switchKind("companies")} className={seg(kind === "companies")}>
-            <Building2 className="h-4 w-4" /> Companies
-          </button>
-        </div>
         <CountChips
-          options={counts(kind)}
+          options={counts}
           value={list}
           onChange={(id) => {
             setList(id);
             reset();
           }}
         />
+        <span className="inline-flex items-center gap-1.5 text-xs text-gray-400 dark:text-neutral-500">
+          <Users className="h-3.5 w-3.5" /> Passed and tracked people now show in Scout
+        </span>
       </div>
       <p className="mt-2 text-sm text-gray-500 dark:text-neutral-400">{HINT[list]}</p>
 
@@ -376,7 +258,7 @@ export function TractionView() {
                   type="search"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder={kind === "people" ? "Search by name, headline or location" : "Search by name, domain or description"}
+                  placeholder="Search by name, domain or description"
                   aria-label="Search"
                   className="w-full rounded-xl border border-gray-200 bg-white py-2 pr-3 pl-9 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-gray-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
                 />
@@ -400,28 +282,25 @@ export function TractionView() {
                 </label>
               )}
               {tracked && <ToggleChip on={mine} label="Added by me" onChange={setMine} />}
-              {kind === "people" && <ToggleChip on={signals} label="Signals only" onChange={setSignals} />}
               {pausedCount > 0 && <ToggleChip on={paused} label={`Show paused (${pausedCount})`} onChange={setPaused} />}
             </div>
           </StickyFilters>
 
           {shown.length ? (
             <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-neutral-800">
-              {kind === "people" ? (
-                <TableHead grid={PEOPLE_GRID} cols={[["Person"], ["Latest change"], ["Location"], ["Changed", "text-right"], ["Added by", "text-right"], ["Watch", "text-right"]]} />
-              ) : (
-                <TableHead grid={COMPANY_GRID} cols={[["Company"], ["Traction"], ["Region"], ["Signal", "text-right"], ["Added by", "text-right"], ["Watch", "text-right"]]} />
-              )}
+              <TableHead grid={COMPANY_GRID} cols={[["Company"], ["Traction"], ["Region"], ["Signal", "text-right"], ["Added by", "text-right"], ["Watch", "text-right"]]} />
               <div className="divide-y divide-gray-100 dark:divide-neutral-800">
-                {shown.map((r) => ("headline" in r ? <PersonRow key={r.id} p={r} onToggle={() => toggle(r.id)} /> : <CompanyRow key={r.id} c={r} onToggle={() => toggle(r.id)} />))}
+                {shown.map((r) => (
+                  <CompanyRow key={r.id} c={r} onToggle={() => toggle(r.id)} />
+                ))}
               </div>
             </div>
           ) : (
-            <EmptyFeed text={`No ${noun} match`} onClear={reset} />
+            <EmptyFeed text="No companies match" onClear={reset} />
           )}
           {shown.length > 0 && (
             <p className="mt-3 text-center text-xs text-gray-400 tabular-nums">
-              {shown.length} {shown.length === 1 ? (kind === "people" ? "person" : "company") : noun}
+              {shown.length} {shown.length === 1 ? "company" : "companies"}
             </p>
           )}
         </>

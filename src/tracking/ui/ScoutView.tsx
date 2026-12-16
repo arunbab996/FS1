@@ -1,4 +1,4 @@
-import { ArrowRight, Briefcase, ChevronRight, FileText, Globe, Heading, Rocket, Search, Sparkles, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, Briefcase, ChevronRight, FileText, Globe, Heading, Rocket, Search, Sparkles, TrendingUp, UserPen, X, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DEFAULT_RANGE, inRange, rangePhrase, type DateRange } from "../dateRange";
 import { DateFilter } from "./DateFilter";
@@ -8,14 +8,14 @@ import { TwitterIcon } from "../../components/icons/TwitterIcon";
 import { bucketOf } from "../../trackingHub/selectors";
 import { SNAPSHOT_FIELDS } from "../../trackingHub/types";
 import { Rich } from "../../trackingHub/ui/shared";
-import { CATEGORY_LABEL, FIELD_LABEL, scoutChanges, type ScoutCategory, type ScoutChange } from "../scout";
+import { CATEGORY_LABEL, FIELD_LABEL, allScoutChanges, type ScoutCategory, type ScoutChange } from "../scout";
 import { timeAgo } from "../time";
 import { useToast } from "../useToast";
 import { useWatchlist } from "../watchStore";
 import { Avatar } from "./common";
 import { WatchToolbar } from "./WatchToolbar";
 
-const CHANGES = scoutChanges();
+const CHANGES = allScoutChanges();
 const listOf = (c: ScoutChange) => (c.person.source.type === "passed" ? "Passed signals" : c.person.source.label);
 const LISTS = [...new Set(CHANGES.map(listOf))].sort();
 
@@ -25,6 +25,7 @@ const LOOK: Record<ScoutCategory, { icon: LucideIcon; tone: string }> = {
   headline: { icon: Heading, tone: "bg-sky-500 text-white" },
   bio: { icon: FileText, tone: "bg-violet-500 text-white" },
   website: { icon: Globe, tone: "bg-amber-500 text-white" },
+  profile: { icon: UserPen, tone: "bg-gray-500 text-white" },
 };
 
 /** Started a company or went stealth: the changes we most want to catch early. */
@@ -32,6 +33,7 @@ const isFounderSignal = (c: ScoutChange) => c.event.subtype === "started_company
 
 /** One line of before → after for the change that matters most (bios are too long to preview). */
 function preview(c: ScoutChange): { before: string; after: string } | null {
+  if (c.origin === "traction") return null;
   const { before: b, after: a } = c.event.detail;
   const role = (s: typeof b) => [s.title, s.company].filter(Boolean).join(" at ") || "No current role";
   if (c.category === "job") return { before: role(b), after: role(a) };
@@ -44,6 +46,7 @@ function preview(c: ScoutChange): { before: string; after: string } | null {
 export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string) => void }) {
   const [category, setCategory] = useState<ScoutCategory | "all">("all");
   const [list, setList] = useState("");
+  const [origin, setOrigin] = useState<"" | "scout" | "traction">("");
   const [query, setQuery] = useState("");
   const [range, setRange] = useState<DateRange>(DEFAULT_RANGE);
   const [log, setLog] = useState<ScoutChange | null>(null);
@@ -56,6 +59,7 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
       !watchlist.removed.scout.includes(c.person.id) &&
       inRange(c.event.occurredAt, range) &&
       (!list || listOf(c) === list) &&
+      (!origin || c.origin === origin) &&
       (!q || c.person.name.toLowerCase().includes(q)),
   );
   const shown = base.filter((c) => category === "all" || c.category === category);
@@ -67,7 +71,7 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
     if (last && last[0] === b) last[1].push(c);
     else buckets.push([b, [c]]);
   }
-  const chips = (["all", "job", "headline", "bio", "website"] as const).map((id) => ({
+  const chips = (["all", "job", "headline", "bio", "website", "profile"] as const).map((id) => ({
     id,
     label: id === "all" ? "All" : id === "job" ? "Job changes" : CATEGORY_LABEL[id],
     count: id === "all" ? base.length : base.filter((c) => c.category === id).length,
@@ -75,6 +79,7 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
   const clear = () => {
     setCategory("all");
     setList("");
+    setOrigin("");
     setQuery("");
     setRange(DEFAULT_RANGE);
   };
@@ -98,7 +103,13 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
               <p className="mt-3 line-clamp-2 text-sm text-gray-700 dark:text-neutral-300">
                 <Rich text={c.summary} />
               </p>
-              <p className="mt-1 truncate text-xs text-gray-400 dark:text-neutral-500">Was {preview(c)?.before ?? "—"}</p>
+              {c.origin === "traction" ? (
+                <p className="mt-1">
+                  <TractionTag />
+                </p>
+              ) : (
+                <p className="mt-1 truncate text-xs text-gray-400 dark:text-neutral-500">Was {preview(c)?.before ?? "—"}</p>
+              )}
               <div className="mt-auto flex items-center gap-2 pt-3">
                 <button type="button" onClick={() => setLog(c)} className="cursor-pointer rounded-lg bg-gray-950 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-800 dark:bg-neutral-100 dark:text-neutral-900">
                   View changes
@@ -132,6 +143,11 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
               <option key={l}>{l}</option>
             ))}
           </select>
+          <select value={origin} onChange={(e) => setOrigin(e.target.value as typeof origin)} aria-label="Filter by source" className="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm text-gray-700 outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+            <option value="">Scout and Traction</option>
+            <option value="scout">Scout only</option>
+            <option value="traction">Traction only</option>
+          </select>
         </div>
       </StickyFilters>
 
@@ -160,6 +176,7 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
                         <Rocket className="h-2.5 w-2.5" /> Founder signal
                       </span>
                     )}
+                    {c.origin === "traction" && <TractionTag />}
                     <span className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
                       {c.platform === "X" ? <TwitterIcon className="h-2.5 w-2.5" /> : <LinkedinIcon className="h-2.5 w-2.5" />}
                       {c.platform}
@@ -204,6 +221,15 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
   );
 }
 
+/** Marks a change that came from Traction's people lists rather than Scout's own monitoring. */
+function TractionTag() {
+  return (
+    <span title="From Traction: people we passed on or track, re-checked for LinkedIn changes" className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+      <TrendingUp className="h-2.5 w-2.5" /> Traction
+    </span>
+  );
+}
+
 /** Scout's Log: the profile now and before, side by side, changed fields highlighted. */
 function ChangeLog({ change, onClose }: { change: ScoutChange; onClose: () => void }) {
   useEffect(() => {
@@ -228,6 +254,28 @@ function ChangeLog({ change, onClose }: { change: ScoutChange; onClose: () => vo
             <X className="h-4 w-4" />
           </button>
         </header>
+        {change.origin === "traction" ? (
+          <div className="space-y-3 p-5 text-sm">
+            <div className="flex items-center gap-2">
+              <TractionTag />
+              <span className="text-gray-500 dark:text-neutral-400">{change.person.passed ? `Passed by ${change.person.passed.by}` : `Tracked by ${change.person.owner}`}</span>
+            </div>
+            <dl className="overflow-hidden rounded-xl border border-gray-200 dark:border-neutral-800">
+              {[
+                ["What changed", change.note ?? "—"],
+                ["Headline", change.person.headline],
+                ["Location", change.person.location],
+                ["Signal score", change.person.signalScore != null ? String(change.person.signalScore) : "—"],
+              ].map(([k, val], i) => (
+                <div key={k} className={`grid grid-cols-[110px_1fr] ${i ? "border-t border-gray-100 dark:border-neutral-800" : ""}`}>
+                  <dt className="bg-gray-50 px-3 py-2 text-xs font-medium text-gray-500 dark:bg-neutral-900 dark:text-neutral-400">{k}</dt>
+                  <dd className="px-3 py-2 text-gray-800 dark:text-neutral-200">{val}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-xs text-gray-400">Traction notes what changed but doesn't keep the previous version of the profile.</p>
+          </div>
+        ) : (
         <div className="p-5">
           <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-neutral-800">
             <div className="grid grid-cols-[110px_1fr_1fr] bg-gray-50 text-xs font-medium text-gray-500 dark:bg-neutral-900 dark:text-neutral-400">
@@ -248,6 +296,7 @@ function ChangeLog({ change, onClose }: { change: ScoutChange; onClose: () => vo
           </div>
           <p className="mt-2 text-xs text-gray-400">Changed fields are highlighted.</p>
         </div>
+        )}
       </div>
     </>
   );
