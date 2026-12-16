@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Check, ChevronDown, GitFork, MapPin, Search, Star, Users } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Check, ChevronDown, GitFork, Search, Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { companyLogoUrl } from "../../utils/avatars";
 import { PASSED_DEALS, PORTFOLIO_COMPANIES, TRACKED_COMPANIES, type TractionCompany } from "../traction";
@@ -77,23 +77,24 @@ function ToggleChip({ on, label, onChange }: { on: boolean; label: string; onCha
 function CompanyLogo({ co }: { co: TractionCompany }) {
   const [failed, setFailed] = useState(false);
   const src = co.domain && !failed ? `https://www.google.com/s2/favicons?domain=${co.domain}&sz=128` : companyLogoUrl(co.name);
-  return <img src={src} alt="" onError={() => setFailed(true)} className="h-10 w-10 shrink-0 rounded-xl border border-gray-100 bg-white object-contain p-1 dark:border-neutral-700" />;
+  return <img src={src} alt="" onError={() => setFailed(true)} className="h-9 w-9 shrink-0 rounded-lg border border-gray-100 bg-white object-contain p-1 dark:border-neutral-700" />;
 }
 
-function AddedBy({ by, on }: { by: string | null; on: string }) {
-  return (
-    <div className="min-w-0 text-right text-xs">
-      <p className="truncate text-gray-700 dark:text-neutral-300">{by ?? "—"}</p>
-      <p className="text-gray-400 dark:text-neutral-500">{when(on)}</p>
-    </div>
-  );
-}
+/** Fixed columns so every row lines up: company, traction, region, signal, added by, watch. */
+const GRID = "grid grid-cols-[minmax(0,1fr)_224px_112px_80px_120px_52px] items-center gap-x-5 px-5";
+const cell = "truncate text-[13px] text-gray-700 dark:text-neutral-300";
 
-const COMPANY_GRID = "grid grid-cols-[minmax(0,2fr)_minmax(0,1.7fr)_minmax(0,0.9fr)_84px_110px_40px] items-center gap-4";
-
-function TableHead({ grid, cols }: { grid: string; cols: [string, string?][] }) {
+function TableHead() {
+  const cols: [string, string][] = [
+    ["Company", ""],
+    ["Traction", ""],
+    ["Region", ""],
+    ["Signal", ""],
+    ["Added by", ""],
+    ["Watch", "text-center"],
+  ];
   return (
-    <div className={`${grid} border-b border-gray-100 bg-gray-50/70 px-4 py-2 text-[11px] font-medium tracking-wide text-gray-500 uppercase dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-400`}>
+    <div className={`${GRID} h-9 border-b border-gray-200 bg-gray-50 text-[11px] font-medium tracking-wide text-gray-500 uppercase dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400`}>
       {cols.map(([c, cls]) => (
         <span key={c} className={cls}>
           {c}
@@ -103,56 +104,57 @@ function TableHead({ grid, cols }: { grid: string; cols: [string, string?][] }) 
   );
 }
 
-function CompanyRow({ c, onToggle }: { c: TractionCompany; onToggle: () => void }) {
-  const metrics = c.highlights.map((h) => ({ h, m: metric(h) }));
+/** One metric on one line: a fixed-width coloured change, then what it measures. */
+function Metric({ text }: { text: string }) {
+  const m = metric(text);
+  if (!m) return <span className={cell}>{text}</span>;
+  const Arrow = m.up ? ArrowUpRight : ArrowDownRight;
   return (
-    <div data-traction-row={c.id} className={`${COMPANY_GRID} px-4 py-3 transition-opacity hover:bg-gray-50/70 dark:hover:bg-neutral-900/60 ${c.active ? "" : "opacity-50"}`}>
+    <span className="flex min-w-0 items-center gap-1.5 text-[13px]" title={text}>
+      <span className={`inline-flex w-[76px] shrink-0 items-center gap-0.5 font-semibold tabular-nums ${m.up ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+        <Arrow className="h-3.5 w-3.5 shrink-0" />
+        {m.value}
+      </span>
+      <span className="truncate text-gray-600 dark:text-neutral-300">{m.label}</span>
+    </span>
+  );
+}
+
+function CompanyRow({ c, onToggle }: { c: TractionCompany; onToggle: () => void }) {
+  const [first, ...rest] = c.highlights;
+  return (
+    <div data-traction-row={c.id} className={`${GRID} h-[60px] transition-opacity hover:bg-gray-50/70 dark:hover:bg-neutral-900/60 ${c.active ? "" : "opacity-50"}`}>
       <div className="flex min-w-0 items-center gap-3">
         <CompanyLogo co={c} />
         <div className="min-w-0">
-          <p className="flex min-w-0 items-baseline gap-1.5 text-sm font-medium text-gray-950 dark:text-neutral-50">
-            <span className="truncate">{c.name}</span>
-            {c.domain && c.domain !== c.name && (
-              <a href={`https://${c.domain}`} target="_blank" rel="noreferrer" className="shrink-0 text-xs font-normal text-gray-400 hover:text-gray-700 hover:underline dark:hover:text-neutral-200">
-                {c.domain}
-              </a>
-            )}
-          </p>
+          {c.domain ? (
+            <a href={`https://${c.domain}`} target="_blank" rel="noreferrer" title={c.domain} className="block truncate text-sm font-medium text-gray-950 hover:underline dark:text-neutral-50">
+              {c.name}
+            </a>
+          ) : (
+            <p className="truncate text-sm font-medium text-gray-950 dark:text-neutral-50">{c.name}</p>
+          )}
           <p className="truncate text-xs text-gray-500 dark:text-neutral-400" title={c.description}>
             {c.description}
           </p>
         </div>
       </div>
-      <div className="flex min-w-0 flex-wrap gap-1">
-        {metrics.length === 0 && <span className="text-xs text-gray-400">No changes yet</span>}
-        {metrics.slice(0, 2).map(({ h, m }) =>
-          m ? (
-            <span key={h} title={h} className="inline-flex max-w-full items-center gap-1 rounded-full bg-gray-50 px-2 py-0.5 text-xs dark:bg-neutral-800/70">
-              {m.up ? <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-emerald-600" /> : <ArrowDownRight className="h-3.5 w-3.5 shrink-0 text-rose-500" />}
-              <span className={`font-semibold tabular-nums ${m.up ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>{m.value}</span>
-              <span className="truncate text-gray-600 dark:text-neutral-300">{m.label}</span>
-            </span>
-          ) : (
-            <span key={h} className="truncate text-xs text-gray-600 dark:text-neutral-300">
-              {h}
-            </span>
-          ),
-        )}
-        {metrics.length > 2 && (
-          <span className="rounded-full px-1.5 py-0.5 text-xs text-gray-400" title={c.highlights.slice(2).join(" · ")}>
-            +{metrics.length - 2}
+      <div className="flex min-w-0 items-center gap-2">
+        {first ? <Metric text={first} /> : <span className="text-[13px] text-gray-400">No change yet</span>}
+        {rest.length > 0 && (
+          <span className="shrink-0 rounded-md bg-gray-100 px-1.5 text-[11px] leading-5 font-medium text-gray-500 dark:bg-neutral-800 dark:text-neutral-400" title={rest.join(" · ")}>
+            +{rest.length}
           </span>
         )}
       </div>
-      <p className="flex min-w-0 items-center gap-1 text-xs text-gray-600 dark:text-neutral-300">
-        <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
-        <span className="truncate">{c.location ?? "Unknown"}</span>
-      </p>
-      <p className="text-right text-xs text-gray-700 dark:text-neutral-300" title={`Signal ${c.signalDate ?? "–"} · last checked ${c.watchedOn}`}>
-        {when(c.signalDate ?? c.watchedOn)}
-      </p>
-      <AddedBy by={c.addedBy} on={c.addedOn} />
-      <div className="flex justify-end">
+      <span className={cell}>{c.location ?? "—"}</span>
+      <span className={`${cell} tabular-nums`} title={`Signal ${c.signalDate ?? "–"} · last checked ${c.watchedOn}`}>
+        {c.signalDate ? when(c.signalDate) : "—"}
+      </span>
+      <span className={cell} title={c.addedBy ? `Added ${c.addedOn}` : `Added automatically, ${c.addedOn}`}>
+        {c.addedBy ?? <span className="text-gray-400">Auto</span>}
+      </span>
+      <div className="flex justify-center">
         <Switch on={c.active} label={`Watch ${c.name}`} onChange={onToggle} />
       </div>
     </div>
@@ -231,9 +233,6 @@ export function TractionView() {
             reset();
           }}
         />
-        <span className="inline-flex items-center gap-1.5 text-xs text-gray-400 dark:text-neutral-500">
-          <Users className="h-3.5 w-3.5" /> Passed and tracked people now show in Scout
-        </span>
       </div>
       <p className="mt-2 text-sm text-gray-500 dark:text-neutral-400">{HINT[list]}</p>
 
@@ -288,7 +287,7 @@ export function TractionView() {
 
           {shown.length ? (
             <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-neutral-800">
-              <TableHead grid={COMPANY_GRID} cols={[["Company"], ["Traction"], ["Region"], ["Signal", "text-right"], ["Added by", "text-right"], ["Watch", "text-right"]]} />
+              <TableHead />
               <div className="divide-y divide-gray-100 dark:divide-neutral-800">
                 {shown.map((r) => (
                   <CompanyRow key={r.id} c={r} onToggle={() => toggle(r.id)} />
