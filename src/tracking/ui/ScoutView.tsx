@@ -46,7 +46,7 @@ function preview(c: ScoutChange): { before: string; after: string } | null {
 export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string) => void }) {
   const [category, setCategory] = useState<ScoutCategory | "all">("all");
   const [list, setList] = useState("");
-  const [origin, setOrigin] = useState<"" | "scout" | "traction">("");
+  const [origin, setOrigin] = useState<"" | "scout" | "passed" | "tracked">("");
   const [query, setQuery] = useState("");
   const [range, setRange] = useState<DateRange>(DEFAULT_RANGE);
   const [log, setLog] = useState<ScoutChange | null>(null);
@@ -59,7 +59,7 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
       !watchlist.removed.scout.includes(c.person.id) &&
       inRange(c.event.occurredAt, range) &&
       (!list || listOf(c) === list) &&
-      (!origin || c.origin === origin) &&
+      (!origin || signalList(c) === origin || (origin === "scout" && c.origin === "scout")) &&
       (!q || c.person.name.toLowerCase().includes(q)),
   );
   const shown = base.filter((c) => category === "all" || c.category === category);
@@ -105,7 +105,7 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
               </p>
               {c.origin === "traction" ? (
                 <p className="mt-1">
-                  <TractionTag />
+                  <SignalTag change={c} />
                 </p>
               ) : (
                 <p className="mt-1 truncate text-xs text-gray-400 dark:text-neutral-500">Was {preview(c)?.before ?? "—"}</p>
@@ -144,9 +144,10 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
             ))}
           </select>
           <select value={origin} onChange={(e) => setOrigin(e.target.value as typeof origin)} aria-label="Filter by source" className="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm text-gray-700 outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
-            <option value="">Scout and Traction</option>
-            <option value="scout">Scout only</option>
-            <option value="traction">Traction only</option>
+            <option value="">All sources</option>
+            <option value="scout">Scout</option>
+            <option value="passed">Passed signals</option>
+            <option value="tracked">Tracked signals</option>
           </select>
         </div>
       </StickyFilters>
@@ -176,7 +177,7 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
                         <Rocket className="h-2.5 w-2.5" /> Founder signal
                       </span>
                     )}
-                    {c.origin === "traction" && <TractionTag />}
+                    {c.origin === "traction" && <SignalTag change={c} />}
                     <span className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
                       {c.platform === "X" ? <TwitterIcon className="h-2.5 w-2.5" /> : <LinkedinIcon className="h-2.5 w-2.5" />}
                       {c.platform}
@@ -221,11 +222,18 @@ export function ScoutView({ onOpenProfile }: { onOpenProfile: (personId: string)
   );
 }
 
-/** Marks a change that came from Traction's people lists rather than Scout's own monitoring. */
-function TractionTag() {
+/** Which signal list a change comes from: Passed signals, Tracked signals, or Scout's own lists (null). */
+const signalList = (c: ScoutChange): "passed" | "tracked" | null => (c.origin !== "traction" ? null : c.person.passed ? "passed" : "tracked");
+
+/** Marks a LinkedIn change on someone from Passed signals or Tracked signals. */
+function SignalTag({ change }: { change: ScoutChange }) {
+  const passed = signalList(change) === "passed";
   return (
-    <span title="From Traction: people we passed on or track, re-checked for LinkedIn changes" className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-      <TrendingUp className="h-2.5 w-2.5" /> Traction
+    <span
+      title={`LinkedIn change on someone in ${passed ? "Passed signals: people we passed on" : "Tracked signals: people the team follows"}`}
+      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium ${passed ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300" : "bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300"}`}
+    >
+      <TrendingUp className="h-2.5 w-2.5" /> {passed ? "Passed signals" : "Tracked signals"}
     </span>
   );
 }
@@ -257,7 +265,7 @@ function ChangeLog({ change, onClose }: { change: ScoutChange; onClose: () => vo
         {change.origin === "traction" ? (
           <div className="space-y-3 p-5 text-sm">
             <div className="flex items-center gap-2">
-              <TractionTag />
+              <SignalTag change={change} />
               <span className="text-gray-500 dark:text-neutral-400">{change.person.passed ? `Passed by ${change.person.passed.by}` : `Tracked by ${change.person.owner}`}</span>
             </div>
             <dl className="overflow-hidden rounded-xl border border-gray-200 dark:border-neutral-800">
@@ -273,7 +281,7 @@ function ChangeLog({ change, onClose }: { change: ScoutChange; onClose: () => vo
                 </div>
               ))}
             </dl>
-            <p className="text-xs text-gray-400">Traction notes what changed but doesn't keep the previous version of the profile.</p>
+            <p className="text-xs text-gray-400">For Passed and Tracked signals we note what changed, not the previous version of the profile.</p>
           </div>
         ) : (
         <div className="p-5">

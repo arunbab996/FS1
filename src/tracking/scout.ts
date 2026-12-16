@@ -71,7 +71,7 @@ function fromTraction(t: TractionPerson, passed: boolean): ScoutChange {
   const summary = started ? `**${t.name}** started a new company.` : joined ? `**${t.name}** started working at **${joined}**.` : left ? `**${t.name}** left their previous job.` : `**${t.name}** updated their LinkedIn profile.`;
   const after: ProfileSnapshot = { ...EMPTY, headline: t.headline, location: t.location, company: joined ?? "" };
   const iso = new Date(`${t.changeOn} 09:00`).toISOString();
-  const owner = t.addedBy ?? "Unassigned";
+  const owner = t.addedBy ?? "the team";
   const person: TrackedPerson = {
     id: t.id,
     name: t.name,
@@ -80,7 +80,7 @@ function fromTraction(t: TractionPerson, passed: boolean): ScoutChange {
     country: "",
     roles: ["talent"],
     watch: { moves: true, engagement: false, follows: false },
-    source: passed ? { type: "passed", label: "Passed signals" } : { type: "manual", label: "Tracked in Traction" },
+    source: passed ? { type: "passed", label: "Passed signals" } : { type: "manual", label: "Tracked signals" },
     owner,
     addedOn: new Date(`${t.addedOn} 09:00`).toISOString(),
     inFirstSignal: false,
