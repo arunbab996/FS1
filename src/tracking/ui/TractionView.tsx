@@ -120,6 +120,48 @@ function Metric({ text }: { text: string }) {
   );
 }
 
+/** "+N" badge: hover or click to see every metric for the company. */
+function MoreMetrics({ all }: { all: string[] }) {
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const show = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    setPos({ top: r.bottom + 6, left: Math.min(r.left - 8, window.innerWidth - 300) });
+  };
+  useEffect(() => {
+    if (!pos) return;
+    const close = () => setPos(null);
+    window.addEventListener("scroll", close, true);
+    return () => window.removeEventListener("scroll", close, true);
+  }, [pos]);
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={`All ${all.length} metrics`}
+        aria-expanded={!!pos}
+        onMouseEnter={(e) => show(e.currentTarget)}
+        onMouseLeave={() => setPos(null)}
+        onFocus={(e) => show(e.currentTarget)}
+        onBlur={() => setPos(null)}
+        onClick={(e) => show(e.currentTarget)}
+        className="shrink-0 cursor-pointer rounded-md bg-gray-100 px-1.5 text-[11px] leading-5 font-medium text-gray-500 hover:bg-gray-200 hover:text-gray-800 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700"
+      >
+        +{all.length - 1}
+      </button>
+      {pos && (
+        <div role="tooltip" style={{ top: pos.top, left: pos.left }} className="fixed z-50 w-[280px] rounded-xl border border-gray-200 bg-white p-3 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+          <p className="mb-2 text-[11px] font-medium tracking-wide text-gray-400 uppercase">All metrics</p>
+          <div className="space-y-1.5">
+            {all.map((h) => (
+              <Metric key={h} text={h} />
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 function CompanyRow({ c, onToggle }: { c: TractionCompany; onToggle: () => void }) {
   const [first, ...rest] = c.highlights;
   return (
@@ -141,11 +183,7 @@ function CompanyRow({ c, onToggle }: { c: TractionCompany; onToggle: () => void 
       </div>
       <div className="flex min-w-0 items-center gap-2">
         {first ? <Metric text={first} /> : <span className="text-[13px] text-gray-400">No change yet</span>}
-        {rest.length > 0 && (
-          <span className="shrink-0 rounded-md bg-gray-100 px-1.5 text-[11px] leading-5 font-medium text-gray-500 dark:bg-neutral-800 dark:text-neutral-400" title={rest.join(" · ")}>
-            +{rest.length}
-          </span>
-        )}
+        {rest.length > 0 && <MoreMetrics all={c.highlights} />}
       </div>
       <span className={cell}>{c.location ?? "—"}</span>
       <span className={`${cell} tabular-nums`} title={`Detected ${c.signalDate ?? "–"} · last checked ${c.watchedOn}`}>
