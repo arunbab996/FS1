@@ -1,6 +1,6 @@
-import { COUNTRY_LABEL, TIER_LABEL, TIERS, type Country, type Researcher, type Seniority, type Tier } from "./types";
+import { countryLabel, TIER_LABEL, TIERS, type Country, type Researcher, type Seniority, type Tier } from "./types";
 
-export type SortKey = "rank" | "cites" | "h";
+export type SortKey = "rank" | "cites" | "h" | "added" | "updated";
 
 /**
  * The one paper-derived signal we filter on: a small or unknown company on their recent papers.
@@ -84,9 +84,15 @@ type Group = "country" | "tiers" | "signals" | "seniority" | "institutions" | "t
 
 export const isMatched = (r: Researcher) => !!(r.linkedin_url || r.x_handle);
 export const rankLabel = (r: Researcher) =>
-  r.source === "evertrace" ? `From Evertrace · ${TIER_LABEL[r.tier]} · ${r.country}` : `#${r.rank} · ${TIER_LABEL[r.tier]} · ${r.country}`;
+  r.source === "manual"
+    ? `Added by hand · ${r.country}`
+    : r.source === "evertrace"
+      ? `From Evertrace · ${TIER_LABEL[r.tier]} · ${r.country}`
+      : `#${r.rank} · ${TIER_LABEL[r.tier]} · ${r.country}`;
+/** Short source/lane label for lists: "#12 Top builders", "Evertrace", "Added by hand". */
+export const laneShort = (r: Researcher) => (r.source === "manual" ? "Added by hand" : r.source === "evertrace" ? "From Evertrace" : `#${r.rank} ${TIER_LABEL[r.tier]}`);
 export const institutionOf = (r: Researcher) => r.lab ?? r.local_institutions[0] ?? r.last_known_institutions[0] ?? null;
-export const countryName = (c: Country) => COUNTRY_LABEL[c];
+export const countryName = (c: Country) => countryLabel(c);
 /** Institutions that tie someone to our markets: their lab plus local institutions. */
 export const institutionsOf = (r: Researcher) => [...new Set([...(r.lab ? [r.lab] : []), ...r.local_institutions])];
 
@@ -147,6 +153,8 @@ export function sortRows(rows: Researcher[], key: SortKey): Researcher[] {
   return [...rows].sort((a, b) => {
     if (key === "cites") return by(b.citations_last_year) - by(a.citations_last_year) || a.rank - b.rank;
     if (key === "h") return by(b.h_index) - by(a.h_index) || a.rank - b.rank;
+    if (key === "added") return (b.added_on ?? "").localeCompare(a.added_on ?? "") || a.rank - b.rank;
+    if (key === "updated") return (b.updated_on ?? "").localeCompare(a.updated_on ?? "") || a.rank - b.rank;
     // Newly tracked researchers (not ranked yet) first, newest first.
     if (a.source || b.source) return a.source && b.source ? (b.tracked_at ?? "").localeCompare(a.tracked_at ?? "") : a.source ? -1 : 1;
     // Rank is only meaningful within a lane and country, so group by lane, then rank, then country.
@@ -173,4 +181,26 @@ export const initialsOf = (name: string) =>
 export const xUrl = (handle: string) => (/^https?:\/\//.test(handle) ? handle : `https://x.com/${handle.replace(/^@/, "")}`);
 
 /** Column layout shared by the list header and rows. */
-export const ROW_GRID = "grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.5fr)_minmax(0,1.3fr)_56px_80px] items-center gap-5";
+export const ROW_GRID = "grid grid-cols-[minmax(0,1.25fr)_minmax(0,1.4fr)_minmax(0,1.15fr)_52px_76px_64px_70px] items-center gap-4";
+
+/** "Dec 2", or "Dec 2, 2025" outside this year. */
+export function shortDate(iso: string | undefined) {
+  if (!iso) return "–";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "–";
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
+}
+/** "Today", "3d ago", "5w ago", else a date. */
+export function relDate(iso: string | undefined) {
+  if (!iso) return "–";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "–";
+  const start = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((start(new Date()) - start(d)) / 86_400_000);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days}d ago`;
+  if (days < 35) return `${Math.round(days / 7)}w ago`;
+  return shortDate(iso);
+}

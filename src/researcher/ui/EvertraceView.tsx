@@ -1,16 +1,16 @@
-import { ArrowDownUp, Check, Plus, Search, Sparkles, Undo2 } from "lucide-react";
-import { useMemo, useState } from "react";
-import { CANDIDATES, type Candidate } from "../evertrace";
+import { ArrowDownUp, Check, PencilLine, Plus, Search, Sparkles, Undo2, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { addCandidate } from "../added";
+import type { Candidate } from "../evertrace";
 import { track, untrack, useTracked } from "../tracked";
-import { COUNTRY_LABEL, TIER_LABEL, type Country } from "../types";
-import { compact, institutionOf } from "../view";
+import { countryFlag, countryLabel, TIER_LABEL, type Country } from "../types";
+import { compact, institutionOf, relDate } from "../view";
+import { AddResearcherDialog, type Existing } from "./AddResearcherDialog";
 import { InitialsAvatar, InstitutionLogo, ProfileLinks, TopicChip } from "./bits";
 
 type Tab = "review" | "tracked";
 type Sort = "newest" | "h" | "cites";
 
-const surfaced = (d: number) => (d === 0 ? "Today" : d === 1 ? "Yesterday" : `${d}d ago`);
-const FLAG: Record<Country, string> = { SG: "🇸🇬", AU: "🇦🇺" };
 const pill = "rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap";
 
 /** Track / Tracked toggle, shared by the tile and the drawer. */
@@ -66,17 +66,23 @@ function CandidateTile({ c, onOpen }: { c: Candidate; onOpen: () => void }) {
       {/* Row 1: who they are + source */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1">
-          <span className={`${pill} bg-gray-100 text-gray-700 dark:bg-neutral-800 dark:text-neutral-200`}>{TIER_LABEL[c.tier]}</span>
+          {c.source !== "manual" && <span className={`${pill} bg-gray-100 text-gray-700 dark:bg-neutral-800 dark:text-neutral-200`}>{TIER_LABEL[c.tier]}</span>}
           {c.seniority && <span className={`${pill} bg-gray-100 text-gray-700 dark:bg-neutral-800 dark:text-neutral-200`}>{c.seniority[0].toUpperCase() + c.seniority.slice(1)} career</span>}
           <span className={`${pill} bg-gray-100 text-gray-700 dark:bg-neutral-800 dark:text-neutral-200`}>
-            {COUNTRY_LABEL[c.country]} <span className="ml-0.5">{FLAG[c.country]}</span>
+            {countryLabel(c.country)} <span className="ml-0.5">{countryFlag(c.country)}</span>
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-2 text-xs text-gray-500 dark:text-neutral-400">
-          <span className={`${pill} inline-flex items-center gap-1 bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300`}>
-            <Sparkles className="h-3 w-3" /> Evertrace
-          </span>
-          {surfaced(c.surfaced_days_ago)}
+          {c.source === "manual" ? (
+            <span className={`${pill} inline-flex items-center gap-1 bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300`}>
+              <PencilLine className="h-3 w-3" /> Added by {c.added_by === "You" || !c.added_by ? "you" : c.added_by}
+            </span>
+          ) : (
+            <span className={`${pill} inline-flex items-center gap-1 bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300`}>
+              <Sparkles className="h-3 w-3" /> Evertrace
+            </span>
+          )}
+          {relDate(c.surfaced_at)}
         </div>
       </div>
 
@@ -141,13 +147,32 @@ function CandidateTile({ c, onOpen }: { c: Candidate; onOpen: () => void }) {
 }
 
 /** New researchers from Evertrace, as tiles, each with a Track button. */
-export function EvertraceView({ country, onOpen }: { country: Country | null; onOpen: (id: string) => void }) {
+export function EvertraceView({
+  candidates,
+  countries,
+  country,
+  onOpen,
+  existing,
+}: {
+  candidates: Candidate[];
+  countries: string[];
+  country: Country | null;
+  onOpen: (id: string) => void;
+  existing: (id: string, name: string) => (Existing & { id: string }) | null;
+}) {
   const tracked = useTracked();
+  const [adding, setAdding] = useState(false);
+  const [toast, setToast] = useState<{ id: string; text: string } | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 5000);
+    return () => clearTimeout(t);
+  }, [toast]);
   const [tab, setTab] = useState<Tab>("review");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("newest");
 
-  const inCountry = useMemo(() => CANDIDATES.filter((c) => !country || c.country === country), [country]);
+  const inCountry = useMemo(() => candidates.filter((c) => !country || c.country === country), [candidates, country]);
   // Someone tracked while you're here stays in "To review" (showing Tracked + Undo) until you leave.
   const [trackedBefore] = useState(tracked);
   const review = inCountry.filter((c) => !trackedBefore[c.author_id]);
@@ -157,7 +182,7 @@ export function EvertraceView({ country, onOpen }: { country: Country | null; on
   const list = (tab === "review" ? review : done)
     .filter((c) => !needle || [c.name, c.reason, c.lab ?? "", ...c.local_institutions, ...c.top_topics, ...c.startups].join(" ").toLowerCase().includes(needle))
     .sort((a, b) =>
-      sort === "h" ? (b.h_index ?? 0) - (a.h_index ?? 0) : sort === "cites" ? (b.citations_last_year ?? 0) - (a.citations_last_year ?? 0) : a.surfaced_days_ago - b.surfaced_days_ago,
+      sort === "h" ? (b.h_index ?? 0) - (a.h_index ?? 0) : sort === "cites" ? (b.citations_last_year ?? 0) - (a.citations_last_year ?? 0) : b.surfaced_at.localeCompare(a.surfaced_at),
     );
 
   const seg = (on: boolean) =>
@@ -198,6 +223,13 @@ export function EvertraceView({ country, onOpen }: { country: Country | null; on
             <option value="cites">Citations last year</option>
           </select>
         </label>
+        <button
+          type="button"
+          onClick={() => setAdding(true)}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-gray-950 px-3.5 py-2 text-sm font-medium text-white hover:bg-gray-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white"
+        >
+          <Plus className="h-4 w-4" /> Add researcher
+        </button>
       </div>
 
       {list.length ? (
@@ -212,8 +244,47 @@ export function EvertraceView({ country, onOpen }: { country: Country | null; on
             {needle ? "No researchers match your search" : tab === "review" ? "You’re all caught up" : "Nobody tracked yet"}
           </p>
           <p className="text-sm text-gray-500 dark:text-neutral-400">
-            {needle ? "Try a different search." : tab === "review" ? "New researchers from Evertrace will show up here." : "Hit Track on a researcher to add them to the database."}
+            {needle ? "Try a different search." : tab === "review" ? "New researchers from Evertrace will show up here." : "Hit Track on a researcher to add them to the watchlist."}
           </p>
+          {!needle && tab === "review" && (
+            <button type="button" onClick={() => setAdding(true)} className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-900">
+              <Plus className="h-4 w-4" /> Add someone you found
+            </button>
+          )}
+        </div>
+      )}
+
+      {adding && (
+        <AddResearcherDialog
+          countries={countries}
+          existing={existing}
+          onClose={() => setAdding(false)}
+          onOpenExisting={(id) => {
+            setAdding(false);
+            onOpen(id);
+          }}
+          onAdd={(c, andTrack) => {
+            addCandidate(c);
+            if (andTrack) track(c.author_id);
+            setAdding(false);
+            setTab("review");
+            setQ("");
+            setSort("newest");
+            setToast({ id: c.author_id, text: andTrack ? `${c.name} added and tracked` : `${c.name} added to Discover` });
+          }}
+        />
+      )}
+
+      {toast && (
+        <div role="status" className="rs-row-in fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl bg-gray-950 py-2.5 pr-2 pl-4 text-sm text-white shadow-lg dark:bg-neutral-100 dark:text-neutral-950">
+          <Check className="h-4 w-4 text-emerald-400 dark:text-emerald-600" />
+          {toast.text}
+          <button type="button" onClick={() => (onOpen(toast.id), setToast(null))} className="cursor-pointer rounded-lg px-2 py-1 font-medium underline-offset-2 hover:underline">
+            View
+          </button>
+          <button type="button" aria-label="Dismiss" onClick={() => setToast(null)} className="cursor-pointer rounded-lg p-1 opacity-60 hover:opacity-100">
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
     </>

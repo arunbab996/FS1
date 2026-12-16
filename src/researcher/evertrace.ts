@@ -6,10 +6,12 @@ import type { Country, Researcher, Seniority, Tier } from "./types";
  * each record only needs the Researcher fields plus why and when it was surfaced.
  */
 export interface Candidate extends Researcher {
-  /** One line on why Evertrace surfaced them. */
+  /** One line on why they surfaced (Evertrace), or the note left by whoever added them. */
   reason: string;
-  /** Days before today that Evertrace surfaced them. */
-  surfaced_days_ago: number;
+  /** When Evertrace surfaced them, or when someone added them (ISO date). */
+  surfaced_at: string;
+  /** Who added them by hand. */
+  added_by?: string;
 }
 
 type Seed = {
@@ -58,6 +60,11 @@ const SEEDS: Seed[] = [
   { name: "Ben Kowalski", country: "AU", tier: "G", seniority: "senior", inst: "Defence Science and Technology Group", h: 27, cites: 4100, lastYr: 690, works: 77, since: 2005, local: 61, llm: 2, venue: 9, led: 33, topics: ["Robotics and Sensor-Based Localization", "Distributed Control Multi-Agent Systems", "UAV Applications and Optimization"], reason: "Moved from DSTG into a new autonomy program at the University of Queensland", days: 20 },
 ];
 
+/** `n` days before now (and a couple of hours back), so sample dates stay relative to when the page is opened. */
+function daysAgo(n: number) {
+  return new Date(Date.now() - (n * 24 + 2) * 3_600_000).toISOString();
+}
+
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
 
 export const CANDIDATES: Candidate[] = SEEDS.map((s, i) => ({
@@ -96,8 +103,8 @@ export const CANDIDATES: Candidate[] = SEEDS.map((s, i) => ({
   notes: null,
   source: "evertrace",
   reason: s.reason,
-  surfaced_days_ago: s.days,
+  surfaced_at: daysAgo(s.days),
 }));
 
-/** A tracked candidate as a database row. */
-export const asTracked = (c: Candidate, at: string): Researcher => ({ ...c, tracked_at: at });
+/** A tracked candidate as a watchlist row. */
+export const asTracked = (c: Candidate, at: string): Researcher => ({ ...c, tracked_at: at, added_on: at });

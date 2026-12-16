@@ -8,7 +8,7 @@ import { ResearcherRow } from "./ResearcherRow";
 
 const PAGE = 100;
 
-/** The database: every researcher we follow, as a dense table with filters. */
+/** The watchlist: every researcher we follow, as a dense table with filters. */
 export function DatabaseView({ all, country, openId, onOpen, onLockScroll }: { all: Researcher[]; country: Country | null; openId: string | null; onOpen: (id: string) => void; onLockScroll: (lock: boolean) => void }) {
   const [raw, setF] = useState<Filters>(NO_FILTERS);
   // Country is chosen in the page header and shared with the other views.
@@ -110,6 +110,8 @@ export function DatabaseView({ all, country, openId, onOpen, onLockScroll }: { a
                   <option value="rank">Rank</option>
                   <option value="cites">Citations last year</option>
                   <option value="h">h-index</option>
+                  <option value="added">Recently added</option>
+                  <option value="updated">Recently updated</option>
                 </select>
               </label>
             </div>
@@ -138,6 +140,8 @@ export function DatabaseView({ all, country, openId, onOpen, onLockScroll }: { a
               <span>Topics</span>
               <span className="text-right">h-index</span>
               <span className="text-right whitespace-nowrap">Cites last yr</span>
+              <span className="text-right">Added</span>
+              <span className="text-right">Updated</span>
             </div>
             {loading ? (
               <div aria-busy="true" aria-label="Loading researchers">

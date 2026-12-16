@@ -1,6 +1,6 @@
 import { AlertTriangle, Radio, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { COUNTRY_LABEL, type Researcher } from "../types";
+import { countryLabel, type Researcher } from "../types";
 import { compact, isMatched, rankLabel } from "../view";
 import { InitialsAvatar, ProfileLinks, TopicChip } from "./bits";
 import { LatestPapers } from "./LatestPapers";
@@ -24,7 +24,7 @@ function Field({ label, items }: { label: string; items: string[] }) {
   );
 }
 
-const countryName = (c: string) => (c === "SG" || c === "AU" ? COUNTRY_LABEL[c] : c);
+const countryName = (c: string) => countryLabel(c.toUpperCase());
 
 export function ResearcherDrawer({ r, onClose, extra }: { r: Researcher; onClose: () => void; extra?: React.ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);

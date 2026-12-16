@@ -75,7 +75,7 @@ export function loadResearchers(csv: string = raw): Researcher[] {
     out.push({
       author_id,
       name,
-      country: country === "AU" ? "AU" : "SG",
+      country: /^[A-Z]{2}$/.test(country) ? country : "SG",
       lane: text(get(row, "lane")) ?? "",
       tier: TIERS.includes(tier) ? tier : "B",
       rank: num(get(row, "rank")) ?? 9999,
@@ -107,9 +107,15 @@ export function loadResearchers(csv: string = raw): Researcher[] {
       github_url: githubUrl(text(get(row, "github_url")) ?? text(get(row, "github"))),
       match_confidence: text(get(row, "match_confidence")),
       notes: text(get(row, "notes")),
+      // Optional columns; when missing, the shell fills in the list's import date.
+      added_on: text(get(row, "added_on")) ?? undefined,
+      updated_on: text(get(row, "updated_on")) ?? undefined,
     });
   }
   return out;
 }
 
 export const RESEARCHERS: Researcher[] = loadResearchers();
+
+/** When the ranked list was loaded into FirstSignal: its "Added" date unless the CSV has an added_on column. */
+export const LIST_IMPORTED_ON = "2026-12-08T11:50:00.000Z";

@@ -108,7 +108,7 @@ export function buildActivity(people: Researcher[], tracked: Record<string, stri
   // Anchor sample events to midnight so they don't shift while the page is open.
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   for (const r of people) {
-    if (r.source === "evertrace") continue;
+    if (r.source) continue;
     const rand = rng(r.author_id);
     if (rand() > 0.3) continue;
     const used = new Set<ActivityKind>();
@@ -125,7 +125,7 @@ export function buildActivity(people: Researcher[], tracked: Record<string, stri
     }
   }
   for (const [id, iso] of Object.entries(tracked))
-    out.push({ id: `${id}-tracked`, kind: "tracked", authorId: id, at: new Date(iso), text: "was tracked from Evertrace and added to the database" });
+    out.push({ id: `${id}-tracked`, kind: "tracked", authorId: id, at: new Date(iso), text: "was added to the watchlist" });
   return out.sort((a, b) => b.at.getTime() - a.at.getTime());
 }
 

@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import type { Researcher } from "../types";
-import { ROW_GRID, compact, institutionOf } from "../view";
+import { ROW_GRID, compact, institutionOf, relDate, shortDate } from "../view";
 import { TIER_LABEL } from "../types";
 import { InitialsAvatar, InstitutionLogo, TopicChip } from "./bits";
 
@@ -30,7 +30,11 @@ export function ResearcherRow({ r, onOpen, active, index }: { r: Researcher; onO
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-gray-950 dark:text-neutral-50">{r.name}</p>
           <p className="flex min-w-0 items-center gap-1.5 text-xs text-gray-500 dark:text-neutral-400">
-            {r.source === "evertrace" ? (
+            {r.source === "manual" ? (
+              <span className="shrink-0 rounded bg-sky-100 px-1 font-semibold text-sky-700 dark:bg-sky-500/20 dark:text-sky-200" title="Added by hand. Not ranked yet.">
+                Added
+              </span>
+            ) : r.source === "evertrace" ? (
               <span className="shrink-0 rounded bg-violet-100 px-1 font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-200" title="Tracked from Evertrace. Not ranked yet.">
                 Evertrace
               </span>
@@ -43,9 +47,7 @@ export function ResearcherRow({ r, onOpen, active, index }: { r: Researcher; onO
                 #{r.rank}
               </span>
             )}
-            <span className="truncate">
-              {TIER_LABEL[r.tier]} · {r.country}
-            </span>
+            <span className="truncate">{r.source === "manual" ? r.country : `${TIER_LABEL[r.tier]} · ${r.country}`}</span>
           </p>
         </div>
       </div>
@@ -87,6 +89,14 @@ export function ResearcherRow({ r, onOpen, active, index }: { r: Researcher; onO
 
       {/* Citations last year */}
       <p className="text-right text-sm font-semibold text-gray-950 tabular-nums dark:text-neutral-50">{compact(r.citations_last_year)}</p>
+
+      {/* Added / last updated */}
+      <p className="text-right text-xs whitespace-nowrap text-gray-500 tabular-nums dark:text-neutral-400" title={r.added_on ? new Date(r.added_on).toLocaleString() : undefined}>
+        {shortDate(r.added_on)}
+      </p>
+      <p className="text-right text-xs whitespace-nowrap text-gray-500 tabular-nums dark:text-neutral-400" title={r.updated_on ? new Date(r.updated_on).toLocaleString() : undefined}>
+        {relDate(r.updated_on)}
+      </p>
 
       <ChevronRight className="pointer-events-none absolute top-1/2 right-1 h-4 w-4 -translate-y-1/2 text-gray-300 opacity-0 transition-opacity group-hover:opacity-100 dark:text-neutral-600" />
     </div>
