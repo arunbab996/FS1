@@ -1,5 +1,6 @@
 /** One row of src/data/researchers.csv. Blank cells become null or an empty list. */
-export type Country = "SG" | "AU";
+/** ISO 3166-1 alpha-2 code, e.g. "SG". Any country works; the list grows with the data. */
+export type Country = string;
 export type Tier = "A" | "B" | "I" | "G" | "L";
 export type Seniority = "early" | "mid" | "senior";
 
@@ -39,10 +40,13 @@ export interface Researcher {
   github_url: string | null;
   match_confidence: string | null;
   notes: string | null;
-  /** Set for researchers that came from Evertrace and were tracked into the database. */
-  source?: "evertrace";
+  /** Where a researcher outside the ranked list came from: Evertrace, or added by hand. */
+  source?: "evertrace" | "manual";
   /** When someone hit Track on them (ISO date). */
   tracked_at?: string;
+  /** When they joined the watchlist, and when anything on their profile last changed (ISO dates). */
+  added_on?: string;
+  updated_on?: string;
 }
 
 export const TIERS: Tier[] = ["A", "B", "I", "G", "L"];
@@ -55,4 +59,20 @@ export const TIER_LABEL: Record<Tier, string> = {
   L: "Lab leads",
 };
 
-export const COUNTRY_LABEL: Record<Country, string> = { SG: "Singapore", AU: "Australia" };
+let names: Intl.DisplayNames | null = null;
+try {
+  names = new Intl.DisplayNames(["en"], { type: "region" });
+} catch {
+  names = null;
+}
+/** "SG" → "Singapore". Falls back to the code itself. */
+export const countryLabel = (code: string) => {
+  try {
+    return (/^[A-Z]{2}$/.test(code) && names?.of(code)) || code;
+  } catch {
+    return code;
+  }
+};
+/** "SG" → 🇸🇬 */
+export const countryFlag = (code: string) =>
+  /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : "";

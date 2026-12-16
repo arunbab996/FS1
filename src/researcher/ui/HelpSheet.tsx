@@ -53,8 +53,10 @@ export function HelpSheet({ onClose }: { onClose: () => void }) {
         <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-10">
           <Block title="The three views">
             <Term name="Activity">What changed on researchers&rsquo; profiles in the last 30 days: h-index rises, citation milestones, new institutions and topics, new papers, connections with investors, and who was just tracked. In this demo, everything except &ldquo;Tracked&rdquo; is sample data generated from each person&rsquo;s real numbers.</Term>
-            <Term name="Discover">New researchers surfaced by our data provider, Evertrace, with why they surfaced. Review each one and hit Track to add them to the database. The people shown in this demo are fictional.</Term>
-            <Term name="Database">Everyone we follow: the ranked list below, plus anyone tracked from Evertrace (marked &ldquo;Evertrace&rdquo;, not ranked yet).</Term>
+            <Term name="Discover">New researchers to review. Most are surfaced by our data provider, Evertrace, with why they surfaced (the Evertrace people in this demo are fictional). Use &ldquo;Add researcher&rdquo; to add someone you found yourself: search OpenAlex by name or paste an OpenAlex or ORCID link and the details fill in. Hit Track to move someone to the watchlist.</Term>
+            <Term name="Watchlist">Everyone we follow: the ranked list, plus anyone tracked from Discover (marked &ldquo;Evertrace&rdquo; or &ldquo;Added&rdquo;, not ranked yet).</Term>
+            <Term name="Added">When they joined the watchlist. For the ranked list, that&rsquo;s when the list was loaded into FirstSignal.</Term>
+            <Term name="Updated">When anything on their profile last changed, going by the Activity feed (sample data in this demo). If nothing has changed, it&rsquo;s the date they were added.</Term>
           </Block>
 
           <Block

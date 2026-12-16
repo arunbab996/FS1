@@ -1,9 +1,8 @@
 import { ArrowUpRight, BookOpen, Building2, Handshake, Plus, Search, Sparkles, TrendingUp } from "lucide-react";
 import { useMemo, useState } from "react";
-import { ago, buildActivity, dayLabel, GROUP_OF, GROUPS, type ActivityEvent, type ActivityGroup, type ActivityKind } from "../activity";
-import { useTracked } from "../tracked";
-import { TIER_LABEL, type Country, type Researcher } from "../types";
-import { institutionOf } from "../view";
+import { ago, dayLabel, GROUP_OF, GROUPS, type ActivityEvent, type ActivityGroup, type ActivityKind } from "../activity";
+import type { Country, Researcher } from "../types";
+import { institutionOf, laneShort } from "../view";
 import { InitialsAvatar } from "./bits";
 
 const PAGE = 60;
@@ -53,7 +52,7 @@ function EventRow({ e, r, onOpen }: { e: ActivityEvent; r: Researcher; onOpen: (
           <span className="font-semibold text-gray-950 group-hover:underline dark:text-neutral-50">{r.name}</span> <Sentence e={e} />
         </span>
         <span className="mt-0.5 block truncate text-xs text-gray-500 dark:text-neutral-400">
-          {[r.source === "evertrace" ? "From Evertrace" : `#${r.rank} ${TIER_LABEL[r.tier]}`, r.country, inst].filter(Boolean).join(" · ")}
+          {[laneShort(r), r.country, inst].filter(Boolean).join(" · ")}
         </span>
       </span>
       <span className="shrink-0 pt-0.5 text-xs text-gray-400 tabular-nums dark:text-neutral-500">{ago(e.at)}</span>
@@ -62,14 +61,12 @@ function EventRow({ e, r, onOpen }: { e: ActivityEvent; r: Researcher; onOpen: (
 }
 
 /** What changed on researchers' profiles, newest first, grouped by day. */
-export function ActivityView({ people, country, onOpen }: { people: Researcher[]; country: Country | null; onOpen: (id: string) => void }) {
-  const tracked = useTracked();
+export function ActivityView({ people, events: all, country, onOpen }: { people: Researcher[]; events: ActivityEvent[]; country: Country | null; onOpen: (id: string) => void }) {
   const [group, setGroup] = useState<ActivityGroup | null>(null);
   const [q, setQ] = useState("");
   const [limit, setLimit] = useState(PAGE);
 
   const byId = useMemo(() => new Map(people.map((r) => [r.author_id, r])), [people]);
-  const all = useMemo(() => buildActivity(people, tracked), [people, tracked]);
   const needle = q.trim().toLowerCase();
   const base = all.filter((e) => {
     const r = byId.get(e.authorId);
@@ -142,7 +139,7 @@ export function ActivityView({ people, country, onOpen }: { people: Researcher[]
         <div className="flex flex-col items-center gap-1 rounded-2xl border border-dashed border-gray-200 py-16 text-center dark:border-neutral-800">
           <p className="text-sm font-medium text-gray-800 dark:text-neutral-100">{group === "tracked" && !needle ? "Nobody tracked in the last 30 days" : "No activity matches"}</p>
           <p className="text-sm text-gray-500 dark:text-neutral-400">
-            {group === "tracked" && !needle ? "Researchers you track from Evertrace show up here." : "Try another filter or search."}
+            {group === "tracked" && !needle ? "Researchers you track from Discover show up here." : "Try another filter or search."}
           </p>
         </div>
       )}
