@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Check, ChevronDown, GitFork, Search, Star } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, BarChart3, Check, ChevronDown, Download, GitFork, Globe, Heart, Search, Star, Users, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { companyLogoUrl } from "../../utils/avatars";
 import { PASSED_DEALS, PORTFOLIO_COMPANIES, TRACKED_COMPANIES, type TractionCompany } from "../traction";
@@ -81,7 +81,7 @@ function CompanyLogo({ co }: { co: TractionCompany }) {
 }
 
 /** Fixed columns so every row lines up: company, traction, region, signal, added by, watch. */
-const GRID = "grid grid-cols-[minmax(0,1fr)_224px_112px_80px_120px_52px] items-center gap-x-5 px-5";
+const GRID = "grid grid-cols-[minmax(0,1fr)_240px_104px_80px_120px_52px] items-center gap-x-5 px-5";
 const cell = "truncate text-[13px] text-gray-700 dark:text-neutral-300";
 
 function TableHead() {
@@ -104,18 +104,33 @@ function TableHead() {
   );
 }
 
+/** A small grey icon per measure, so categories scan without adding colour. */
+function categoryIcon(label: string): LucideIcon {
+  const l = label.toLowerCase();
+  if (l.includes("web")) return Globe;
+  if (l.includes("headcount")) return Users;
+  if (l.includes("download")) return Download;
+  if (l.includes("review")) return Star;
+  if (l.includes("follower")) return Heart;
+  return BarChart3;
+}
+
 /** One metric on one line: a fixed-width coloured change, then what it measures. */
 function Metric({ text }: { text: string }) {
   const m = metric(text);
   if (!m) return <span className={cell}>{text}</span>;
   const Arrow = m.up ? ArrowUpRight : ArrowDownRight;
+  const CategoryIcon = categoryIcon(m.label);
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-[13px]" title={text}>
       <span className={`inline-flex w-[76px] shrink-0 items-center gap-0.5 font-semibold tabular-nums ${m.up ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
         <Arrow className="h-3.5 w-3.5 shrink-0" />
         {m.value}
       </span>
-      <span className="truncate text-gray-600 dark:text-neutral-300">{m.label}</span>
+      <span className="flex min-w-0 items-center gap-1 text-gray-600 dark:text-neutral-300">
+        <CategoryIcon className="h-3.5 w-3.5 shrink-0 text-gray-400 dark:text-neutral-500" />
+        <span className="truncate">{m.label}</span>
+      </span>
     </span>
   );
 }
