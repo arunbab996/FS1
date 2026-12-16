@@ -89,7 +89,7 @@ function TableHead() {
     ["Company", ""],
     ["Traction", ""],
     ["Region", ""],
-    ["Signal", ""],
+    ["Detected", ""],
     ["Added by", ""],
     ["Watch", "text-center"],
   ];
@@ -148,7 +148,7 @@ function CompanyRow({ c, onToggle }: { c: TractionCompany; onToggle: () => void 
         )}
       </div>
       <span className={cell}>{c.location ?? "—"}</span>
-      <span className={`${cell} tabular-nums`} title={`Signal ${c.signalDate ?? "–"} · last checked ${c.watchedOn}`}>
+      <span className={`${cell} tabular-nums`} title={`Detected ${c.signalDate ?? "–"} · last checked ${c.watchedOn}`}>
         {c.signalDate ? when(c.signalDate) : "—"}
       </span>
       <span className={cell} title={c.addedBy ? `Added ${c.addedOn}` : `Added automatically, ${c.addedOn}`}>
