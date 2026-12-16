@@ -1,27 +1,36 @@
-import { BarChart3, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, GitFork, Globe, Laptop, Search, Star } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowDownRight, ArrowUpRight, Briefcase, Building2, Check, ChevronDown, GitFork, LogOut, MapPin, Rocket, Search, Sparkles, Star, UserPen, Users, type LucideIcon } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { LinkedinIcon } from "../../components/icons/LinkedinIcon";
-import { SignalWaveIcon } from "../../components/icons/SignalWaveIcon";
-import { TwitterIcon } from "../../components/icons/TwitterIcon";
 import { companyLogoUrl, personPhotoUrl } from "../../utils/avatars";
 import { PASSED_DEALS, PASSED_SIGNALS, PORTFOLIO_COMPANIES, TRACKED_COMPANIES, TRACKED_PEOPLE, type TractionCompany, type TractionPerson } from "../traction";
+import { CountChips, EmptyFeed, StickyFilters } from "./feedBits";
 
-type Tab = "passed-signals" | "tracked-people" | "passed-deals" | "tracked-companies" | "tracked-oss" | "portfolio";
+type Kind = "people" | "companies";
+type List = "passed-signals" | "tracked-people" | "passed-deals" | "tracked-companies" | "portfolio" | "oss";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "passed-signals", label: "Passed Signals" },
-  { id: "tracked-people", label: "Tracked People" },
-  { id: "passed-deals", label: "Passed Deals" },
-  { id: "tracked-companies", label: "Tracked Companies" },
-  { id: "tracked-oss", label: "Tracked OSS" },
-  { id: "portfolio", label: "Portfolio Companies" },
-];
-
-/** The signed-in user, for the "My tracked …" filters. */
+/** The signed-in user, for "Added by me". */
 const ME = "Arun Baburaj";
 
-const PEOPLE_GRID = "grid grid-cols-[minmax(0,2.4fr)_minmax(0,1.1fr)_minmax(0,1.6fr)_minmax(0,0.95fr)_minmax(0,0.95fr)_minmax(0,1fr)_56px] items-center gap-3";
-const COMPANY_GRID = "grid grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,0.95fr)_minmax(0,0.95fr)_minmax(0,1fr)_56px] items-center gap-3";
+/* ---------- small helpers ---------- */
+
+const toDate = (s: string | null) => {
+  if (!s) return null;
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+/** "Today", "Yesterday", "3d ago", "2w ago", else "Mar 30" (or "Dec 17, 2025" in another year). */
+function when(s: string | null) {
+  const d = toDate(s);
+  if (!d) return "–";
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((day(new Date()) - day(d)) / 86_400_000);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days}d ago`;
+  if (days < 35) return `${Math.round(days / 7)}w ago`;
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
+}
 
 const initials = (name: string) =>
   name
@@ -32,105 +41,70 @@ const initials = (name: string) =>
     .join("")
     .toUpperCase();
 
-/** Green pill switch: on = being watched. */
-function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange: () => void }) {
+/** What changed on a person, as an icon, a tone and a short label. */
+function personChange(text: string): { icon: LucideIcon; tone: string; label: string } {
+  const joined = text.match(/^Started working at (.+)$/i);
+  if (/started a new company/i.test(text)) return { icon: Rocket, tone: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300", label: "Started a company" };
+  if (joined) return { icon: Briefcase, tone: "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300", label: `Joined ${joined[1]}` };
+  if (/left/i.test(text)) return { icon: LogOut, tone: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300", label: "Left their job" };
+  return { icon: UserPen, tone: "bg-gray-100 text-gray-600 dark:bg-neutral-800 dark:text-neutral-300", label: "Updated profile" };
+}
+
+/** "16.82% Web Traffic Momentum" → +16.8% · Web traffic, rising. */
+function metric(text: string): { value: string; label: string; up: boolean } | null {
+  const m = text.match(/^(-?[\d.]+)%\s+(.+)$/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  const label = m[2].replace(/\s+(Momentum|Surge|Decline|Dip|Downturn|Scale-up|Growth)\b.*$/i, "").trim();
+  const pretty = label.charAt(0) + label.slice(1).toLowerCase();
+  return { value: `${n >= 0 ? "+" : ""}${Math.abs(n) >= 100 ? Math.round(n) : n.toFixed(1)}%`, label: pretty, up: n >= 0 };
+}
+
+/* ---------- pieces ---------- */
+
+function Switch({ on, label, onChange }: { on: boolean; label: string; onChange: () => void }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
       aria-label={label}
+      title={on ? "Watching. Click to pause." : "Paused. Click to watch again."}
       onClick={onChange}
-      className={`relative inline-flex h-5 w-9 cursor-pointer items-center rounded-full border-2 transition-colors ${on ? "border-emerald-600 dark:border-emerald-400" : "border-gray-300 dark:border-neutral-600"}`}
+      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${on ? "bg-emerald-500" : "bg-gray-200 dark:bg-neutral-700"}`}
     >
-      <span className={`absolute h-2.5 w-2.5 rounded-full border-2 transition-all ${on ? "left-[18px] border-emerald-600 dark:border-emerald-400" : "left-[3px] border-gray-300 dark:border-neutral-600"}`} />
+      <span className={`absolute h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${on ? "translate-x-[18px]" : "translate-x-0.5"}`} />
     </button>
   );
 }
 
-function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function ToggleChip({ on, label, onChange }: { on: boolean; label: string; onChange: (v: boolean) => void }) {
   return (
-    <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-700 select-none dark:text-neutral-200">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 cursor-pointer rounded border-gray-300 accent-blue-600" />
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={() => onChange(!on)}
+      className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-medium ${
+        on ? "border-gray-900 bg-gray-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950" : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+      }`}
+    >
+      {on && <Check className="h-3.5 w-3.5" />}
       {label}
-    </label>
+    </button>
   );
 }
 
-function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
-  return (
-    <label className="relative flex w-full max-w-[320px] items-center">
-      <Search className="pointer-events-none absolute left-3 h-4 w-4 text-gray-400" />
-      <input
-        type="search"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        className="w-full rounded-lg border border-gray-200 bg-white py-2 pr-3 pl-9 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-blue-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
-      />
-    </label>
-  );
-}
-
-function UserSelect({ value, onChange, users }: { value: string; onChange: (v: string) => void; users: string[] }) {
-  return (
-    <label className="relative inline-flex items-center">
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        aria-label="Added by"
-        className="w-[180px] cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white py-2 pr-8 pl-3 text-sm text-gray-800 outline-none focus:border-blue-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
-      >
-        <option value="">All Users</option>
-        {users.map((u) => (
-          <option key={u} value={u}>
-            {u}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 text-gray-500" />
-    </label>
-  );
-}
-
-function Highlights({ items }: { items: string[] }) {
-  if (!items.length) return <span className="text-gray-400">–</span>;
-  return (
-    <ul className="min-w-0 space-y-0.5 text-[13px] text-gray-800 dark:text-neutral-200">
-      {items.slice(0, 2).map((h) => (
-        <li key={h} className="flex min-w-0 gap-2" title={h}>
-          <span aria-hidden>•</span>
-          <span className="truncate">{h}</span>
-        </li>
-      ))}
-      {items.length > 2 && <li className="pl-4 text-xs font-medium text-emerald-700 dark:text-emerald-400">+{items.length - 2} more</li>}
-    </ul>
-  );
-}
-
-function AddedOn({ date, by }: { date: string; by: string | null }) {
-  return (
-    <div className="text-[13px] text-gray-800 dark:text-neutral-200">
-      {date}
-      {by && <p className="truncate text-xs text-gray-500 italic dark:text-neutral-400">{by}</p>}
-    </div>
-  );
-}
-
-function PersonAvatar({ p }: { p: TractionPerson }) {
+function PersonPhoto({ p }: { p: TractionPerson }) {
+  const tone = p.score === null ? "" : p.score >= 70 ? "bg-emerald-500" : p.score >= 55 ? "bg-amber-400" : "bg-gray-400";
   return (
     <span className="relative shrink-0">
       {p.photo ? (
-        <img src={personPhotoUrl(p.id)} alt="" className="h-11 w-11 rounded-full object-cover" />
+        <img src={personPhotoUrl(p.id)} alt="" className="h-10 w-10 rounded-full object-cover" />
       ) : (
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-gray-600 dark:bg-neutral-700 dark:text-neutral-200">{initials(p.name)}</span>
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-gray-100 to-gray-200 text-xs font-semibold text-gray-600 dark:from-neutral-800 dark:to-neutral-700 dark:text-neutral-300">{initials(p.name)}</span>
       )}
       {p.score !== null && (
-        <span
-          className={`absolute -top-1 -left-1 flex h-5 w-5 items-center justify-center rounded-full border-2 bg-white text-[9px] font-semibold text-gray-800 dark:bg-neutral-900 dark:text-neutral-100 ${p.score >= 70 ? "border-emerald-500" : p.score >= 55 ? "border-amber-400" : "border-orange-400"}`}
-          title={`Signal score ${p.score}`}
-        >
+        <span title={`Signal score ${p.score}`} className={`absolute -right-1.5 -bottom-1 rounded-full px-1 text-[10px] leading-4 font-semibold text-white tabular-nums ring-2 ring-white dark:ring-neutral-950 ${tone}`}>
           {p.score}
         </span>
       )}
@@ -138,260 +112,336 @@ function PersonAvatar({ p }: { p: TractionPerson }) {
   );
 }
 
-type IconProps = { className?: string; "aria-label"?: string };
-const Instagram = (p: IconProps) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} role="img" {...p}>
-    <rect x="3" y="3" width="18" height="18" rx="5" />
-    <circle cx="12" cy="12" r="4" />
-    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-  </svg>
-);
-const Facebook = (p: IconProps) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" role="img" {...p}>
-    <path d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 12 2z" />
-  </svg>
-);
-
-const SOCIAL_ICON = {
-  web: Globe,
-  linkedin: LinkedinIcon,
-  x: TwitterIcon,
-  instagram: Instagram,
-  facebook: Facebook,
-} as const;
-
 function CompanyLogo({ co }: { co: TractionCompany }) {
   const [failed, setFailed] = useState(false);
   const src = co.domain && !failed ? `https://www.google.com/s2/favicons?domain=${co.domain}&sz=128` : companyLogoUrl(co.name);
-  return <img src={src} alt="" onError={() => setFailed(true)} className="h-11 w-11 shrink-0 rounded-full border border-gray-100 bg-white object-contain p-1 dark:border-neutral-700" />;
+  return <img src={src} alt="" onError={() => setFailed(true)} className="h-10 w-10 shrink-0 rounded-xl border border-gray-100 bg-white object-contain p-1 dark:border-neutral-700" />;
 }
 
-function Header({ grid, cols }: { grid: string; cols: string[] }) {
+function AddedBy({ by, on }: { by: string | null; on: string }) {
   return (
-    <div className={`${grid} border-b border-gray-100 bg-gray-50/70 px-3 py-3 text-xs font-medium tracking-wider text-gray-500 uppercase dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-400`}>
-      {cols.map((c) => (
-        <span key={c}>{c}</span>
+    <div className="min-w-0 text-right text-xs">
+      <p className="truncate text-gray-700 dark:text-neutral-300">{by ?? "—"}</p>
+      <p className="text-gray-400 dark:text-neutral-500">{when(on)}</p>
+    </div>
+  );
+}
+
+const PEOPLE_GRID = "grid grid-cols-[minmax(0,2.2fr)_minmax(0,1.5fr)_minmax(0,1fr)_84px_110px_40px] items-center gap-4";
+const COMPANY_GRID = "grid grid-cols-[minmax(0,2fr)_minmax(0,1.7fr)_minmax(0,0.9fr)_84px_110px_40px] items-center gap-4";
+
+function TableHead({ grid, cols }: { grid: string; cols: [string, string?][] }) {
+  return (
+    <div className={`${grid} border-b border-gray-100 bg-gray-50/70 px-4 py-2 text-[11px] font-medium tracking-wide text-gray-500 uppercase dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-400`}>
+      {cols.map(([c, cls]) => (
+        <span key={c} className={cls}>
+          {c}
+        </span>
       ))}
     </div>
   );
 }
 
-function Footer({ n, noun }: { n: number; noun: string }) {
-  const btn = "flex h-8 w-8 items-center justify-center rounded-md text-gray-400";
+function PersonRow({ p, onToggle }: { p: TractionPerson; onToggle: () => void }) {
+  const change = personChange(p.highlights[0] ?? "");
+  const Icon = change.icon;
   return (
-    <div className="mt-3 flex items-center justify-between px-1 text-sm text-gray-600 dark:text-neutral-400">
-      <span>
-        {n ? `1 - ${n} of ${n}` : "0"} {noun}
-      </span>
-      <div className="flex items-center gap-1" aria-label="Pagination">
-        <span className={btn}>
-          <ChevronsLeft className="h-4 w-4" />
+    <div data-traction-row={p.id} className={`${PEOPLE_GRID} px-4 py-3 transition-opacity hover:bg-gray-50/70 dark:hover:bg-neutral-900/60 ${p.active ? "" : "opacity-50"}`}>
+      <div className="flex min-w-0 items-center gap-3">
+        <PersonPhoto p={p} />
+        <div className="min-w-0">
+          <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-gray-950 dark:text-neutral-50">
+            <span className="truncate">{p.name}</span>
+            <a href={`https://www.linkedin.com/in/${p.id}`} target="_blank" rel="noreferrer" aria-label={`${p.name} on LinkedIn`} className="shrink-0 text-gray-400 hover:text-[#0a66c2]">
+              <LinkedinIcon className="h-3.5 w-3.5" />
+            </a>
+            {p.isSignal && (
+              <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-violet-50 px-1.5 text-[11px] font-medium text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
+                <Sparkles className="h-3 w-3" /> Signal
+              </span>
+            )}
+          </p>
+          <p className="truncate text-xs text-gray-500 dark:text-neutral-400" title={p.headline}>
+            {p.headline}
+          </p>
+        </div>
+      </div>
+      <div className="min-w-0">
+        <span className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${change.tone}`} title={p.highlights.join(" · ")}>
+          <Icon className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{change.label}</span>
         </span>
-        <span className={btn}>
-          <ChevronLeft className="h-4 w-4" />
+      </div>
+      <p className="flex min-w-0 items-center gap-1 text-xs text-gray-600 dark:text-neutral-300">
+        <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+        <span className="truncate" title={p.location}>
+          {p.location}
         </span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-blue-600 text-sm font-medium text-white">1</span>
-        <span className={btn}>
-          <ChevronRight className="h-4 w-4" />
-        </span>
-        <span className={btn}>
-          <ChevronsRight className="h-4 w-4" />
-        </span>
+      </p>
+      <p className="text-right text-xs text-gray-700 dark:text-neutral-300" title={`Changed ${p.changeOn} · last checked ${p.lastWatched}`}>
+        {when(p.changeOn)}
+      </p>
+      <AddedBy by={p.addedBy} on={p.addedOn} />
+      <div className="flex justify-end">
+        <Switch on={p.active} label={`Watch ${p.name}`} onChange={onToggle} />
       </div>
     </div>
   );
 }
 
-function NoMatches({ noun }: { noun: string }) {
-  return <p className="py-14 text-center text-sm text-gray-500 dark:text-neutral-400">No {noun} match your search or filters.</p>;
-}
-
-/** Passed Signals and Tracked People: people we re-watch for changes. */
-function PeopleTab({ rows, setRows, kind }: { rows: TractionPerson[]; setRows: (r: TractionPerson[]) => void; kind: "passed" | "tracked" }) {
-  const [q, setQ] = useState("");
-  const [user, setUser] = useState("");
-  const [inactive, setInactive] = useState(false);
-  const [mine, setMine] = useState(false);
-  const [signal, setSignal] = useState(false);
-  const users = useMemo(() => [...new Set(rows.map((r) => r.addedBy).filter(Boolean) as string[])].sort(), [rows]);
-  const needle = q.trim().toLowerCase();
-  const list = rows.filter(
-    (r) =>
-      (!needle || `${r.name} ${r.headline} linkedin.com/in/${r.id}`.toLowerCase().includes(needle)) &&
-      (!user || r.addedBy === user) &&
-      (kind === "tracked" || inactive || r.active) &&
-      (!mine || r.addedBy === ME) &&
-      (!signal || r.isSignal),
-  );
-  const toggle = (id: string) => setRows(rows.map((r) => (r.id === id ? { ...r, active: !r.active } : r)));
-
+function CompanyRow({ c, onToggle }: { c: TractionCompany; onToggle: () => void }) {
+  const metrics = c.highlights.map((h) => ({ h, m: metric(h) }));
   return (
-    <>
-      <div className="flex flex-wrap items-center gap-4 pb-3">
-        <SearchBox value={q} onChange={setQ} placeholder="Search by name or linkedin..." />
-        {kind === "passed" && <UserSelect value={user} onChange={setUser} users={users} />}
-        {kind === "passed" ? <Check label="Show Inactive" checked={inactive} onChange={setInactive} /> : <Check label="My Tracked People" checked={mine} onChange={setMine} />}
-        <Check label="Is Signal" checked={signal} onChange={setSignal} />
-      </div>
-      <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-neutral-800">
-        <Header grid={PEOPLE_GRID} cols={["Profile", "Location", "Highlights", "Change on", "Last watched", "Added on", kind === "passed" ? "Status" : "Track"]} />
-        {list.length ? (
-          list.map((r) => (
-            <div key={r.id} data-traction-row={r.id} className={`${PEOPLE_GRID} border-b border-gray-100 px-3 py-3 last:border-b-0 hover:bg-gray-50/70 dark:border-neutral-800 dark:hover:bg-neutral-900/60 ${r.active ? "" : "opacity-50"}`}>
-              <div className="flex min-w-0 items-center gap-3">
-                <PersonAvatar p={r} />
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 text-[15px] font-medium text-gray-950 dark:text-neutral-50">
-                    <span className="truncate">{r.name}</span>
-                    <a href={`https://www.linkedin.com/in/${r.id}`} target="_blank" rel="noreferrer" aria-label={`${r.name} on LinkedIn`} className="shrink-0 text-gray-800 hover:text-blue-700 dark:text-neutral-200">
-                      <LinkedinIcon className="h-3.5 w-3.5" />
-                    </a>
-                    <SignalWaveIcon className={`h-4 w-4 shrink-0 ${r.isSignal ? "text-emerald-500" : "text-gray-400"}`} aria-label={r.isSignal ? "Is a signal" : "Not a signal"} />
-                  </p>
-                  <p className="truncate text-[13px] text-gray-500 dark:text-neutral-400" title={r.headline}>
-                    {r.headline}
-                  </p>
-                </div>
-              </div>
-              <p className="truncate text-[13px] text-gray-800 dark:text-neutral-200" title={r.location}>
-                {r.location}
-              </p>
-              <Highlights items={r.highlights} />
-              <p className="text-[13px] text-gray-800 dark:text-neutral-200">{r.changeOn}</p>
-              <p className="text-[13px] text-gray-800 dark:text-neutral-200">{r.lastWatched}</p>
-              <AddedOn date={r.addedOn} by={r.addedBy} />
-              <Toggle on={r.active} label={`${kind === "passed" ? "Watch" : "Track"} ${r.name}`} onChange={() => toggle(r.id)} />
-            </div>
-          ))
-        ) : (
-          <NoMatches noun="people" />
-        )}
-      </div>
-      <Footer n={list.length} noun={kind === "passed" ? "signals" : "people"} />
-    </>
-  );
-}
-
-/** Passed Deals, Tracked Companies and Portfolio Companies. */
-function CompaniesTab({ rows, setRows, kind }: { rows: TractionCompany[]; setRows: (r: TractionCompany[]) => void; kind: "passed" | "tracked" | "portfolio" }) {
-  const [q, setQ] = useState("");
-  const [user, setUser] = useState("");
-  const [inactive, setInactive] = useState(false);
-  const [mine, setMine] = useState(false);
-  const users = useMemo(() => [...new Set(rows.map((r) => r.addedBy).filter(Boolean) as string[])].sort(), [rows]);
-  const needle = q.trim().toLowerCase();
-  const list = rows.filter(
-    (r) =>
-      (!needle || `${r.name} ${r.domain ?? ""}`.toLowerCase().includes(needle)) &&
-      (!user || r.addedBy === user) &&
-      (kind === "tracked" || inactive || r.active) &&
-      (!mine || r.addedBy === ME),
-  );
-  const toggle = (id: string) => setRows(rows.map((r) => (r.id === id ? { ...r, active: !r.active } : r)));
-
-  return (
-    <>
-      <div className="flex flex-wrap items-center gap-4 pb-3">
-        <SearchBox value={q} onChange={setQ} placeholder="Search by name or domain..." />
-        {kind === "passed" && <UserSelect value={user} onChange={setUser} users={users} />}
-        {kind === "tracked" ? <Check label="My Tracked Companies" checked={mine} onChange={setMine} /> : <Check label="Show Inactive" checked={inactive} onChange={setInactive} />}
-      </div>
-      <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-neutral-800">
-        <Header grid={COMPANY_GRID} cols={["Company", "Location", "Highlights", "Signal date", "Watched on", "Added on", kind === "tracked" ? "Track" : "Status"]} />
-        {list.length ? (
-          list.map((r) => (
-            <div key={r.id} data-traction-row={r.id} className={`${COMPANY_GRID} border-b border-gray-100 px-3 py-3 last:border-b-0 hover:bg-gray-50/70 dark:border-neutral-800 dark:hover:bg-neutral-900/60 ${r.active ? "" : "opacity-50"}`}>
-              <div className="flex min-w-0 items-center gap-3">
-                <CompanyLogo co={r} />
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 text-[15px] font-medium text-gray-950 dark:text-neutral-50">
-                    <span className="truncate">{r.name}</span>
-                    {r.socials.map((s) => {
-                      const Icon = SOCIAL_ICON[s];
-                      return <Icon key={s} className="h-3.5 w-3.5 shrink-0 text-gray-700 dark:text-neutral-300" aria-label={s} />;
-                    })}
-                  </p>
-                  <p className="truncate text-[13px] text-gray-500 dark:text-neutral-400" title={r.description}>
-                    {r.description}
-                  </p>
-                </div>
-              </div>
-              <p className="truncate text-[13px] text-gray-800 dark:text-neutral-200">{r.location ?? <span className="text-gray-400">–</span>}</p>
-              <Highlights items={r.highlights} />
-              <p className="text-[13px] text-gray-800 dark:text-neutral-200">{r.signalDate ?? <span className="text-gray-400">–</span>}</p>
-              <p className="text-[13px] text-gray-800 dark:text-neutral-200">{r.watchedOn}</p>
-              <AddedOn date={r.addedOn} by={r.addedBy} />
-              <Toggle on={r.active} label={`${kind === "tracked" ? "Track" : "Watch"} ${r.name}`} onChange={() => toggle(r.id)} />
-            </div>
-          ))
-        ) : (
-          <NoMatches noun="companies" />
-        )}
-      </div>
-      <Footer n={list.length} noun="companies" />
-    </>
-  );
-}
-
-function OssTab() {
-  const [q, setQ] = useState("");
-  const [mine, setMine] = useState(false);
-  return (
-    <>
-      <div className="flex flex-wrap items-center gap-4 pb-3">
-        <SearchBox value={q} onChange={setQ} placeholder="Search by project name..." />
-        <Check label="My Tracked OSS" checked={mine} onChange={setMine} />
-      </div>
-      <div className="flex flex-col items-center px-6 py-16 text-center">
-        <div className="relative mb-6 flex h-32 w-44 items-end justify-center" aria-hidden>
-          <Laptop className="h-24 w-24 text-blue-500/80" strokeWidth={1.2} />
-          <BarChart3 className="absolute top-0 right-2 h-12 w-12 text-gray-700 dark:text-neutral-300" strokeWidth={1.4} />
-          <Search className="absolute top-6 right-12 h-9 w-9 text-red-400" strokeWidth={1.6} />
-          <Star className="absolute top-3 left-3 h-7 w-7 text-amber-400" strokeWidth={1.6} />
-          <GitFork className="absolute bottom-2 left-1 h-7 w-7 text-emerald-500" strokeWidth={1.6} />
+    <div data-traction-row={c.id} className={`${COMPANY_GRID} px-4 py-3 transition-opacity hover:bg-gray-50/70 dark:hover:bg-neutral-900/60 ${c.active ? "" : "opacity-50"}`}>
+      <div className="flex min-w-0 items-center gap-3">
+        <CompanyLogo co={c} />
+        <div className="min-w-0">
+          <p className="flex min-w-0 items-baseline gap-1.5 text-sm font-medium text-gray-950 dark:text-neutral-50">
+            <span className="truncate">{c.name}</span>
+            {c.domain && c.domain !== c.name && (
+              <a href={`https://${c.domain}`} target="_blank" rel="noreferrer" className="shrink-0 text-xs font-normal text-gray-400 hover:text-gray-700 hover:underline dark:hover:text-neutral-200">
+                {c.domain}
+              </a>
+            )}
+          </p>
+          <p className="truncate text-xs text-gray-500 dark:text-neutral-400" title={c.description}>
+            {c.description}
+          </p>
         </div>
-        <h3 className="text-xl font-semibold text-gray-900 dark:text-neutral-50">Start Tracking OSS Projects</h3>
-        <p className="mt-2 max-w-[520px] text-sm leading-relaxed text-gray-500 dark:text-neutral-400">
-          Keep an eye on open source projects that matter to you. Track their progress, monitor stars and forks, and stay updated on important developments.
-        </p>
       </div>
-    </>
+      <div className="flex min-w-0 flex-wrap gap-1">
+        {metrics.length === 0 && <span className="text-xs text-gray-400">No changes yet</span>}
+        {metrics.slice(0, 2).map(({ h, m }) =>
+          m ? (
+            <span key={h} title={h} className="inline-flex max-w-full items-center gap-1 rounded-full bg-gray-50 px-2 py-0.5 text-xs dark:bg-neutral-800/70">
+              {m.up ? <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-emerald-600" /> : <ArrowDownRight className="h-3.5 w-3.5 shrink-0 text-rose-500" />}
+              <span className={`font-semibold tabular-nums ${m.up ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>{m.value}</span>
+              <span className="truncate text-gray-600 dark:text-neutral-300">{m.label}</span>
+            </span>
+          ) : (
+            <span key={h} className="truncate text-xs text-gray-600 dark:text-neutral-300">
+              {h}
+            </span>
+          ),
+        )}
+        {metrics.length > 2 && (
+          <span className="rounded-full px-1.5 py-0.5 text-xs text-gray-400" title={c.highlights.slice(2).join(" · ")}>
+            +{metrics.length - 2}
+          </span>
+        )}
+      </div>
+      <p className="flex min-w-0 items-center gap-1 text-xs text-gray-600 dark:text-neutral-300">
+        <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+        <span className="truncate">{c.location ?? "Unknown"}</span>
+      </p>
+      <p className="text-right text-xs text-gray-700 dark:text-neutral-300" title={`Signal ${c.signalDate ?? "–"} · last checked ${c.watchedOn}`}>
+        {when(c.signalDate ?? c.watchedOn)}
+      </p>
+      <AddedBy by={c.addedBy} on={c.addedOn} />
+      <div className="flex justify-end">
+        <Switch on={c.active} label={`Watch ${c.name}`} onChange={onToggle} />
+      </div>
+    </div>
   );
 }
 
-/** Traction, as in the live FirstSignal: passed and tracked people and companies, re-watched for changes. */
+/* ---------- view ---------- */
+
+const LISTS: Record<Kind, { id: List; label: string }[]> = {
+  people: [
+    { id: "passed-signals", label: "Passed signals" },
+    { id: "tracked-people", label: "Tracked" },
+  ],
+  companies: [
+    { id: "passed-deals", label: "Passed deals" },
+    { id: "tracked-companies", label: "Tracked" },
+    { id: "portfolio", label: "Portfolio" },
+    { id: "oss", label: "Open source" },
+  ],
+};
+
+const HINT: Record<List, string> = {
+  "passed-signals": "People we passed on, re-checked for job and profile changes.",
+  "tracked-people": "People the team chose to follow.",
+  "passed-deals": "Companies we passed on, re-checked for traffic, headcount and app growth.",
+  "tracked-companies": "Companies the team chose to follow.",
+  portfolio: "Our portfolio, watched for the same signals.",
+  oss: "Open source projects, watched for stars, forks and releases.",
+};
+
+/** Traction: people and companies we passed on or follow, re-watched for changes. */
 export function TractionView() {
-  const [tab, setTab] = useState<Tab>("passed-signals");
-  const [passedSignals, setPassedSignals] = useState(PASSED_SIGNALS);
-  const [trackedPeople, setTrackedPeople] = useState(TRACKED_PEOPLE);
-  const [passedDeals, setPassedDeals] = useState(PASSED_DEALS);
-  const [trackedCompanies, setTrackedCompanies] = useState(TRACKED_COMPANIES);
-  const [portfolio, setPortfolio] = useState(PORTFOLIO_COMPANIES);
+  const [kind, setKind] = useState<Kind>("people");
+  const [list, setList] = useState<List>("passed-signals");
+  const [q, setQ] = useState("");
+  const [user, setUser] = useState("");
+  const [mine, setMine] = useState(false);
+  const [signals, setSignals] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [toast, setToast] = useState<{ text: string; undo: () => void } | null>(null);
+
+  const [people, setPeople] = useState<Record<string, TractionPerson[]>>({ "passed-signals": PASSED_SIGNALS, "tracked-people": TRACKED_PEOPLE });
+  const [companies, setCompanies] = useState<Record<string, TractionCompany[]>>({ "passed-deals": PASSED_DEALS, "tracked-companies": TRACKED_COMPANIES, portfolio: PORTFOLIO_COMPANIES, oss: [] });
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  function reset() {
+    setQ("");
+    setUser("");
+    setMine(false);
+    setSignals(false);
+    setPaused(false);
+  }
+  const switchKind = (k: Kind) => {
+    setKind(k);
+    setList(LISTS[k][0].id);
+    reset();
+  };
+
+  const rows: (TractionPerson | TractionCompany)[] = useMemo(() => (kind === "people" ? people[list] ?? [] : companies[list] ?? []), [kind, list, people, companies]);
+  const users = useMemo(() => [...new Set(rows.map((r) => r.addedBy).filter(Boolean) as string[])].sort(), [rows]);
+  const needle = q.trim().toLowerCase();
+  const shown = rows.filter((r) => {
+    const text = "headline" in r ? `${r.name} ${r.headline} ${r.location}` : `${r.name} ${r.domain ?? ""} ${r.description}`;
+    if (needle && !text.toLowerCase().includes(needle)) return false;
+    if (user && r.addedBy !== user) return false;
+    if (mine && r.addedBy !== ME) return false;
+    if (signals && !("isSignal" in r && r.isSignal)) return false;
+    return paused || r.active;
+  });
+  const pausedCount = rows.filter((r) => !r.active).length;
+
+  const counts = (k: Kind) => LISTS[k].map((l) => ({ ...l, count: (k === "people" ? people[l.id] : companies[l.id])?.filter((r) => r.active).length ?? 0 }));
+
+  function toggle(id: string) {
+    const target = rows.find((r) => r.id === id);
+    if (!target) return;
+    const apply = () => {
+      if (kind === "people") setPeople((s) => ({ ...s, [list]: s[list].map((r) => (r.id === id ? { ...r, active: !r.active } : r)) }));
+      else setCompanies((s) => ({ ...s, [list]: s[list].map((r) => (r.id === id ? { ...r, active: !r.active } : r)) }));
+    };
+    apply();
+    if (target.active) setToast({ text: `Paused ${target.name}`, undo: apply });
+  }
+
+  const seg = (on: boolean) =>
+    `inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${on ? "bg-white text-gray-950 shadow-sm dark:bg-neutral-950 dark:text-neutral-50" : "text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-neutral-100"}`;
+  const tracked = list === "tracked-people" || list === "tracked-companies";
+  const noun = kind === "people" ? "people" : "companies";
 
   return (
     <div className="mx-auto max-w-[1120px] px-10 pb-16">
-      <nav className="mb-4 flex gap-8 overflow-x-auto border-b border-gray-200 dark:border-neutral-800" aria-label="Traction views">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            aria-current={tab === t.id ? "page" : undefined}
-            onClick={() => setTab(t.id)}
-            className={`-mb-px shrink-0 cursor-pointer border-b-2 px-1 pb-3 text-[15px] whitespace-nowrap ${
-              tab === t.id ? "border-blue-600 font-medium text-blue-600 dark:border-blue-400 dark:text-blue-400" : "border-transparent text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-neutral-100"
-            }`}
-          >
-            {t.label}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex rounded-xl bg-gray-100 p-1 dark:bg-neutral-800" role="group" aria-label="People or companies">
+          <button type="button" aria-pressed={kind === "people"} onClick={() => switchKind("people")} className={seg(kind === "people")}>
+            <Users className="h-4 w-4" /> People
           </button>
-        ))}
-      </nav>
+          <button type="button" aria-pressed={kind === "companies"} onClick={() => switchKind("companies")} className={seg(kind === "companies")}>
+            <Building2 className="h-4 w-4" /> Companies
+          </button>
+        </div>
+        <CountChips
+          options={counts(kind)}
+          value={list}
+          onChange={(id) => {
+            setList(id);
+            reset();
+          }}
+        />
+      </div>
+      <p className="mt-2 text-sm text-gray-500 dark:text-neutral-400">{HINT[list]}</p>
 
-      {tab === "passed-signals" && <PeopleTab key={tab} rows={passedSignals} setRows={setPassedSignals} kind="passed" />}
-      {tab === "tracked-people" && <PeopleTab key={tab} rows={trackedPeople} setRows={setTrackedPeople} kind="tracked" />}
-      {tab === "passed-deals" && <CompaniesTab key={tab} rows={passedDeals} setRows={setPassedDeals} kind="passed" />}
-      {tab === "tracked-companies" && <CompaniesTab key={tab} rows={trackedCompanies} setRows={setTrackedCompanies} kind="tracked" />}
-      {tab === "tracked-oss" && <OssTab />}
-      {tab === "portfolio" && <CompaniesTab key={tab} rows={portfolio} setRows={setPortfolio} kind="portfolio" />}
+      {list === "oss" ? (
+        <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-gray-200 px-6 py-14 text-center dark:border-neutral-800">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-500 dark:bg-neutral-800 dark:text-neutral-300">
+            <GitFork className="h-5 w-5" />
+          </span>
+          <p className="mt-3 text-sm font-medium text-gray-900 dark:text-neutral-100">No open source projects yet</p>
+          <p className="mt-1 max-w-[420px] text-sm text-gray-500 dark:text-neutral-400">Track a project to see its stars, forks and releases here.</p>
+          <span className="mt-3 inline-flex items-center gap-1 text-xs text-gray-400">
+            <Star className="h-3.5 w-3.5" /> Stars · <GitFork className="h-3.5 w-3.5" /> Forks · Releases
+          </span>
+        </div>
+      ) : (
+        <>
+          <StickyFilters>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="relative flex min-w-[220px] flex-1 items-center">
+                <Search className="pointer-events-none absolute left-3 h-4 w-4 text-gray-400" />
+                <input
+                  type="search"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder={kind === "people" ? "Search by name, headline or location" : "Search by name, domain or description"}
+                  aria-label="Search"
+                  className="w-full rounded-xl border border-gray-200 bg-white py-2 pr-3 pl-9 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-gray-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                />
+              </label>
+              {users.length > 1 && !tracked && (
+                <label className="relative inline-flex items-center">
+                  <select
+                    value={user}
+                    onChange={(e) => setUser(e.target.value)}
+                    aria-label="Added by"
+                    className="cursor-pointer appearance-none rounded-xl border border-gray-200 bg-white py-2 pr-8 pl-3 text-sm font-medium text-gray-700 outline-none hover:border-gray-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+                  >
+                    <option value="">Added by anyone</option>
+                    {users.map((u) => (
+                      <option key={u} value={u}>
+                        {u}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 text-gray-400" />
+                </label>
+              )}
+              {tracked && <ToggleChip on={mine} label="Added by me" onChange={setMine} />}
+              {kind === "people" && <ToggleChip on={signals} label="Signals only" onChange={setSignals} />}
+              {pausedCount > 0 && <ToggleChip on={paused} label={`Show paused (${pausedCount})`} onChange={setPaused} />}
+            </div>
+          </StickyFilters>
+
+          {shown.length ? (
+            <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-neutral-800">
+              {kind === "people" ? (
+                <TableHead grid={PEOPLE_GRID} cols={[["Person"], ["Latest change"], ["Location"], ["Changed", "text-right"], ["Added by", "text-right"], ["Watch", "text-right"]]} />
+              ) : (
+                <TableHead grid={COMPANY_GRID} cols={[["Company"], ["Traction"], ["Region"], ["Signal", "text-right"], ["Added by", "text-right"], ["Watch", "text-right"]]} />
+              )}
+              <div className="divide-y divide-gray-100 dark:divide-neutral-800">
+                {shown.map((r) => ("headline" in r ? <PersonRow key={r.id} p={r} onToggle={() => toggle(r.id)} /> : <CompanyRow key={r.id} c={r} onToggle={() => toggle(r.id)} />))}
+              </div>
+            </div>
+          ) : (
+            <EmptyFeed text={`No ${noun} match`} onClear={reset} />
+          )}
+          {shown.length > 0 && (
+            <p className="mt-3 text-center text-xs text-gray-400 tabular-nums">
+              {shown.length} {shown.length === 1 ? (kind === "people" ? "person" : "company") : noun}
+            </p>
+          )}
+        </>
+      )}
+
+      {toast && (
+        <div role="status" className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl bg-gray-950 py-2.5 pr-2 pl-4 text-sm text-white shadow-lg dark:bg-neutral-100 dark:text-neutral-950">
+          {toast.text}
+          <button
+            type="button"
+            onClick={() => {
+              toast.undo();
+              setToast(null);
+            }}
+            className="cursor-pointer rounded-lg px-2 py-1 font-medium hover:underline"
+          >
+            Undo
+          </button>
+        </div>
+      )}
     </div>
   );
 }
