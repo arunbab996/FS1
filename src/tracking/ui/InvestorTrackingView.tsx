@@ -1,4 +1,4 @@
-import { Activity, Eye, Newspaper, Radar, UserPen, Users } from "lucide-react";
+import { Activity, Newspaper, Radar, TrendingUp, UserPen, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { getPerson } from "../../associate/db/store";
 import { personToSignal } from "../../associate/ui/adapters";
@@ -8,9 +8,9 @@ import { InvestorDirectory } from "./InvestorDirectory";
 import { NewsFeed } from "./NewsFeed";
 import { RadarView } from "./RadarView";
 import { ScoutView } from "./ScoutView";
-import { WatcherView } from "./WatcherView";
+import { TractionView } from "./TractionView";
 
-type Screen = "activity" | "scout" | "watcher" | "news" | "radar" | "investors";
+type Screen = "activity" | "scout" | "traction" | "news" | "radar" | "investors";
 
 /**
  * Investor Tracking: what the investors you track are doing on X (Activity), and who you track
@@ -41,7 +41,7 @@ export function InvestorTrackingView() {
             [
               { id: "activity", label: "Activity", icon: Activity },
               { id: "scout", label: "Scout", icon: UserPen },
-              { id: "watcher", label: "Watcher", icon: Eye },
+              { id: "traction", label: "Traction", icon: TrendingUp },
               { id: "news", label: "News", icon: Newspaper },
               { id: "radar", label: "Radar", icon: Radar },
               { id: "investors", label: "Investors", icon: Users },
@@ -69,8 +69,8 @@ export function InvestorTrackingView() {
           <ActivityFeed onOpenProfile={openProfile} onManage={() => setScreen("investors")} />
         ) : screen === "scout" ? (
           <ScoutView onOpenProfile={openProfile} />
-        ) : screen === "watcher" ? (
-          <WatcherView onOpenProfile={openProfile} />
+        ) : screen === "traction" ? (
+          <TractionView />
         ) : screen === "news" ? (
           <NewsFeed onOpenProfile={openProfile} onManage={() => setScreen("investors")} />
         ) : screen === "radar" ? (
