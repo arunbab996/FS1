@@ -1,102 +1,171 @@
-import { ChevronDown, Radar, Search } from "lucide-react";
+import { ChevronDown, Clock, EyeOff, Handshake, Radar, Search, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { useAssociateDb } from "../../associate/db/store";
 import { newsMoney } from "../news";
 import { MISS_META, median, radarRows, weeks, type MissKind, type RadarRow } from "../radar";
-import { Avatar, CompanyTile, FirmLogo } from "./common";
+import { Avatar, FirmLogo } from "./common";
 
 const DAY = 86_400_000;
+/** The head-start track covers this many days before the round. */
+const TRACK_DAYS = 120;
 
 type SortKey = "round" | "raised" | "flagged";
 
+const KIND_LOOK: Record<MissKind, { icon: LucideIcon; edge: string; dot: string; hint: string }> = {
+  "never-saw": { icon: EyeOff, edge: "before:bg-amber-400", dot: "bg-amber-400", hint: "Founder wasn't in FirstSignal" },
+  "saw-no-action": { icon: Clock, edge: "before:bg-orange-500", dot: "bg-orange-500", hint: "Nobody reached out" },
+  "met-lost": { icon: Handshake, edge: "before:bg-rose-500", dot: "bg-rose-500", hint: "Another fund won" },
+};
+
+const STAGE_TONE: Record<string, string> = {
+  "Pre-seed": "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
+  Seed: "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300",
+  "Series A": "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300",
+  "Series B": "bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-300",
+};
+
+const shortDate = (t: number | string) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const fullDate = (t: number | string) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
-function ago(t: number | string): string {
-  const days = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / DAY));
-  if (days === 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 14) return `${days} days ago`;
-  if (days < 60) return `${Math.round(days / 7)} weeks ago`;
-  return `${Math.round(days / 30)} months ago`;
+/** "X, founded by Y in Z, is building an AI copilot." → "Building an AI copilot". */
+function pitch(summary: string): string {
+  const m = summary.match(/is building (.+?)\.?$/i) ?? summary.match(/building (.+?)\.?(\s|$)/i);
+  return m ? `Building ${m[1]}` : summary;
 }
 
-/** When FirstSignal first flagged the founder, or undefined if we never had them. */
-const flaggedAt = (r: RadarRow) => (r.weFlaggedDaysBefore === undefined ? undefined : new Date(r.deal.at).getTime() - r.weFlaggedDaysBefore * DAY);
-const engagedAt = (r: RadarRow) => (r.firmEngagedDaysBefore === undefined ? undefined : new Date(r.deal.at).getTime() - r.firmEngagedDaysBefore * DAY);
-
-const GRID = "grid grid-cols-[minmax(0,1fr)_116px_128px_136px_100px_104px_124px] items-center gap-x-3 px-4";
-
-function Head() {
+/** A colourful initials tile per company, stable by name. */
+function CompanyMark({ name }: { name: string }) {
+  const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+  const initials = name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   return (
-    <div className={`${GRID} h-10 border-b border-gray-200 bg-gray-50 text-[11px] font-medium tracking-wide text-gray-500 uppercase dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400`}>
-      <span>Company</span>
-      <span className="text-right">Raised</span>
-      <span>Led by</span>
-      <span>Founder</span>
-      <span>We flagged</span>
-      <span>Fund engaged</span>
-      <span>Why we missed</span>
-    </div>
+    <span
+      style={{ background: `linear-gradient(135deg, hsl(${hue} 75% 58%), hsl(${(hue + 40) % 360} 70% 45%))` }}
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white shadow-sm ring-1 ring-black/5"
+    >
+      {initials}
+    </span>
   );
 }
 
-/** A date with how long before the round it was, or a muted dash. */
-function DateCell({ at, before, tone }: { at?: number; before?: number; tone: string }) {
-  if (at === undefined || before === undefined) return <span className="text-[13px] text-gray-400 dark:text-neutral-500">—</span>;
+/**
+ * Who got there first: our flag (blue) and the winning fund's first touch (dark) on a track that
+ * ends at the round (violet).
+ */
+function HeadStart({ r }: { r: RadarRow }) {
+  const pos = (days: number) => `${100 - (Math.min(days, TRACK_DAYS) / TRACK_DAYS) * 100}%`;
+  const us = r.weFlaggedDaysBefore;
+  const them = r.firmEngagedDaysBefore;
+  const caption =
+    us === undefined
+      ? `Only ${r.firm.name.split(" ")[0]} · ${weeks(them ?? 0)} before`
+      : them === undefined || us === them
+        ? `Flagged ${weeks(us)} before`
+        : us > them
+          ? `We were ${weeks(us - them)} earlier`
+          : `They were ${weeks(them - us)} earlier`;
+  const ahead = us !== undefined && (them === undefined || us >= them);
   return (
     <div className="min-w-0">
-      <p className="truncate text-[13px] text-gray-800 tabular-nums dark:text-neutral-200" title={fullDate(at)}>{new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
-      <p className={`truncate text-xs ${tone}`}>{weeks(before)} before</p>
+      <div className="relative h-4">
+        <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-gray-100 dark:bg-neutral-800" />
+        {us !== undefined && <div style={{ left: pos(us), right: 0 }} className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-blue-500/30" />}
+        {them !== undefined && (
+          <span
+            title={`${r.firm.name} engaged ${fullDate(new Date(r.deal.at).getTime() - them * DAY)}${r.firmEngagedHow ? `: ${r.firmEngagedHow}` : ""}`}
+            style={{ left: pos(them) }}
+            className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-gray-900 dark:border-neutral-900 dark:bg-neutral-200"
+          />
+        )}
+        {us !== undefined && (
+          <span
+            title={`We flagged them ${fullDate(new Date(r.deal.at).getTime() - us * DAY)}`}
+            style={{ left: pos(us) }}
+            className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-blue-500 dark:border-neutral-900"
+          />
+        )}
+        <span title={`Round ${fullDate(r.deal.at)}`} className="absolute top-1/2 right-0 h-3.5 w-1 -translate-y-1/2 rounded-full bg-violet-500" />
+      </div>
+      <p className={`mt-1 truncate text-xs ${ahead ? "text-blue-600 dark:text-blue-400" : "text-gray-500 dark:text-neutral-400"}`}>{caption}</p>
     </div>
   );
 }
+
+const GRID = "grid grid-cols-[minmax(0,1fr)_120px_140px_150px_168px_150px] items-center gap-x-4 pr-5 pl-6";
 
 function Row({ r, onOpenProfile }: { r: RadarRow; onOpenProfile: (id: string) => void }) {
   const meta = MISS_META[r.miss];
+  const look = KIND_LOOK[r.miss];
+  const Icon = look.icon;
   const company = r.deal.company ?? r.deal.headline;
+  const stage = r.deal.round ?? "Round";
   return (
-    <div className={`${GRID} min-h-[64px] py-2.5 hover:bg-gray-50/70 dark:hover:bg-neutral-800/40`}>
+    <div className={`${GRID} relative min-h-[72px] py-3 before:absolute before:top-3 before:bottom-3 before:left-0 before:w-[3px] before:rounded-r ${look.edge} hover:bg-gray-50/70 dark:hover:bg-neutral-800/40`}>
       <div className="flex min-w-0 items-center gap-3">
-        <CompanyTile name={company} size={36} />
+        <CompanyMark name={company} />
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-gray-950 dark:text-neutral-50">{company}</p>
+          <p className="truncate text-sm font-semibold text-gray-950 dark:text-neutral-50">{company}</p>
           <p className="truncate text-xs text-gray-500 dark:text-neutral-400" title={r.deal.summary}>
-            {r.deal.summary}
+            {pitch(r.deal.summary)}
           </p>
         </div>
       </div>
 
       <div className="min-w-0 text-right">
-        <p className="text-sm font-semibold text-gray-950 tabular-nums dark:text-neutral-50">{r.deal.amountUsdM !== undefined ? newsMoney(r.deal.amountUsdM) : "—"}</p>
-        <p className="truncate text-xs" title={fullDate(r.deal.at)}>
-          <span className="font-medium text-violet-600 dark:text-violet-300">{r.deal.round ?? "Round"}</span>
-          <span className="text-gray-500 dark:text-neutral-400"> · {new Date(r.deal.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
+        <p className="text-base font-semibold tracking-tight text-gray-950 tabular-nums dark:text-neutral-50">{r.deal.amountUsdM !== undefined ? newsMoney(r.deal.amountUsdM) : "—"}</p>
+        <p className="mt-0.5 flex items-center justify-end gap-1.5 text-xs" title={fullDate(r.deal.at)}>
+          <span className={`rounded px-1.5 py-px text-[11px] font-medium ${STAGE_TONE[stage] ?? STAGE_TONE.Seed}`}>{stage}</span>
+          <span className="text-gray-500 tabular-nums dark:text-neutral-400">{shortDate(r.deal.at)}</span>
         </p>
       </div>
 
       <div className="flex min-w-0 items-center gap-2">
-        <FirmLogo firm={r.firm} size={24} />
-        <span className="truncate text-[13px] text-gray-800 dark:text-neutral-200">{r.firm.name}</span>
+        <FirmLogo firm={r.firm} size={28} />
+        <span className="truncate text-[13px] font-medium text-gray-800 dark:text-neutral-200">{r.firm.name}</span>
       </div>
 
       {r.founder ? (
-        <button type="button" onClick={() => onOpenProfile(r.founder!.id)} className="flex min-w-0 cursor-pointer items-center gap-2 text-left">
-          <Avatar name={r.founder.name} size={24} />
-          <span className="truncate text-[13px] text-gray-800 hover:underline dark:text-neutral-200">{r.founder.name}</span>
+        <button type="button" onClick={() => onOpenProfile(r.founder!.id)} className="group flex min-w-0 cursor-pointer items-center gap-2 text-left">
+          <Avatar name={r.founder.name} size={28} />
+          <span className="min-w-0">
+            <span className="block truncate text-[13px] font-medium text-gray-800 group-hover:underline dark:text-neutral-200">{r.founder.name}</span>
+            <span className="block truncate text-[11px] text-gray-400 dark:text-neutral-500">In FirstSignal</span>
+          </span>
         </button>
       ) : (
-        <span className="text-[13px] text-gray-400 dark:text-neutral-500">Not in FirstSignal</span>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-dashed border-gray-300 text-gray-400 dark:border-neutral-600">
+            <EyeOff className="h-3.5 w-3.5" />
+          </span>
+          <span className="truncate text-[13px] text-gray-400 dark:text-neutral-500">Not in FirstSignal</span>
+        </div>
       )}
 
-      <DateCell at={flaggedAt(r)} before={r.weFlaggedDaysBefore} tone="text-blue-600 dark:text-blue-400" />
-      <DateCell at={engagedAt(r)} before={r.firmEngagedDaysBefore} tone="text-gray-500 dark:text-neutral-400" />
+      <HeadStart r={r} />
 
       <div className="min-w-0">
-        <span className={`inline-flex max-w-full truncate rounded-full px-2 py-0.5 text-[11px] font-medium ${meta.tone}`}>{meta.label}</span>
-        <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-neutral-400" title={r.metOn ? `Met ${fullDate(r.metOn)}` : undefined}>
-          {r.metOn ? `Met ${ago(r.metOn)}` : r.miss === "saw-no-action" ? "Nobody reached out" : "Coverage gap"}
+        <span className={`inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${meta.tone}`}>
+          <Icon className="h-3 w-3 shrink-0" />
+          <span className="truncate">{meta.label}</span>
+        </span>
+        <p className="mt-1 truncate text-xs text-gray-500 dark:text-neutral-400" title={look.hint}>
+          {r.metOn ? `Met ${shortDate(r.metOn)} · ${r.firm.name.split(" ")[0]} won` : look.hint}
         </p>
       </div>
+    </div>
+  );
+}
+
+function Stat({ label, value, sub, accent }: { label: string; value: string; sub: string; accent?: string }) {
+  return (
+    <div className="rounded-2xl border border-gray-200 bg-white/80 p-4 dark:border-neutral-800 dark:bg-neutral-900/80">
+      <p className="text-xs font-medium text-gray-500 dark:text-neutral-400">{label}</p>
+      <p className={`mt-1.5 text-2xl font-semibold tracking-tight tabular-nums ${accent ?? "text-gray-950 dark:text-neutral-50"}`}>{value}</p>
+      <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-neutral-400">{sub}</p>
     </div>
   );
 }
@@ -108,7 +177,11 @@ export function RadarView({ onOpenProfile }: { onOpenProfile: (personId: string)
   const [q, setQ] = useState("");
   const rows = radarRows();
   const counts: Record<MissKind, number> = { "never-saw": 0, "saw-no-action": 0, "met-lost": 0 };
-  for (const r of rows) counts[r.miss] += 1;
+  const capitalBy: Record<MissKind, number> = { "never-saw": 0, "saw-no-action": 0, "met-lost": 0 };
+  for (const r of rows) {
+    counts[r.miss] += 1;
+    capitalBy[r.miss] += r.deal.amountUsdM ?? 0;
+  }
 
   const needle = q.trim().toLowerCase();
   const shown = rows
@@ -123,95 +196,110 @@ export function RadarView({ onOpenProfile }: { onOpenProfile: (personId: string)
   const ourLead = median(rows.flatMap((r) => (r.weFlaggedDaysBefore !== undefined ? [r.weFlaggedDaysBefore] : [])));
   const theirLead = median(rows.flatMap((r) => (r.firmEngagedDaysBefore !== undefined ? [r.firmEngagedDaysBefore] : [])));
   const capital = rows.reduce((sum, r) => sum + (r.deal.amountUsdM ?? 0), 0);
+  const seen = rows.filter((r) => r.weFlaggedDaysBefore !== undefined);
+  const first = seen.filter((r) => r.firmEngagedDaysBefore === undefined || r.weFlaggedDaysBefore! >= r.firmEngagedDaysBefore).length;
 
   return (
     <div className="mx-auto max-w-[1120px] px-10 pb-16">
-      <div className="flex gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gray-950 text-white dark:bg-neutral-100 dark:text-neutral-900">
-          <Radar className="h-4 w-4" />
-        </span>
-        <div>
-          <p className="text-sm font-medium text-gray-950 dark:text-neutral-50">Radar</p>
-          <p className="mt-0.5 text-sm text-gray-600 dark:text-neutral-300">
-            Every time another fund backs an APAC startup, we check if we&rsquo;d seen that founder. Then we learn why we missed it: we never saw them, we saw them but didn&rsquo;t act, or we met them and lost.
-          </p>
+      <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-white via-white to-violet-50 p-5 dark:border-neutral-800 dark:from-neutral-900 dark:via-neutral-900 dark:to-violet-950/40">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-950 text-white dark:bg-neutral-100 dark:text-neutral-900">
+            <Radar className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-base font-semibold text-gray-950 dark:text-neutral-50">Deals we missed</p>
+            <p className="mt-0.5 max-w-[720px] text-sm text-gray-600 dark:text-neutral-300">
+              Every APAC round another fund leads, checked against FirstSignal: did we see the founder, did we act, and who got there first.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-4">
+          <Stat label="Rounds missed" value={String(rows.length)} sub="led by other funds · last 30 days" />
+          <Stat label="Capital raised" value={newsMoney(capital)} sub={`${newsMoney(capitalBy["saw-no-action"] + capitalBy["met-lost"])} by founders we'd seen`} />
+          <Stat label="We saw them first" value={`${first} of ${seen.length}`} sub="flagged before the winning fund" accent="text-blue-600 dark:text-blue-400" />
+          <Stat label="Median head start" value={ourLead !== undefined ? weeks(ourLead) : "—"} sub={theirLead !== undefined ? `vs ${weeks(theirLead)} for the winning fund` : "before the round"} />
+        </div>
+
+        <div className="mt-5">
+          <div className="flex h-2.5 overflow-hidden rounded-full bg-gray-100 dark:bg-neutral-800">
+            {(Object.keys(MISS_META) as MissKind[]).map((k) => (
+              <div key={k} style={{ width: `${rows.length ? (counts[k] / rows.length) * 100 : 0}%` }} className={`${KIND_LOOK[k].dot} transition-opacity ${filter !== "all" && filter !== k ? "opacity-25" : ""}`} />
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {(Object.keys(MISS_META) as MissKind[]).map((k) => {
+              const meta = MISS_META[k];
+              const Icon = KIND_LOOK[k].icon;
+              const active = filter === k;
+              const share = rows.length ? Math.round((counts[k] / rows.length) * 100) : 0;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFilter(active ? "all" : k)}
+                  title={meta.gap}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-colors ${
+                    active ? "border-gray-900 bg-gray-950 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950" : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+                  }`}
+                >
+                  <span className={`h-2 w-2 rounded-full ${KIND_LOOK[k].dot}`} />
+                  <Icon className="h-3.5 w-3.5 opacity-70" />
+                  <span className="font-medium">{meta.label}</span>
+                  <span className={active ? "opacity-70" : "text-gray-400"}>
+                    {counts[k]} · {share}%
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
-
-      <p className="mt-6 text-sm text-gray-500 dark:text-neutral-400">
-        <span className="font-medium text-gray-900 dark:text-neutral-100">{rows.length} rounds</span> other funds led in the last 30 days · {newsMoney(capital)} raised
-      </p>
-
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        {(Object.keys(MISS_META) as MissKind[]).map((kind) => {
-          const meta = MISS_META[kind];
-          const share = rows.length ? Math.round((counts[kind] / rows.length) * 100) : 0;
-          const active = filter === kind;
-          return (
-            <button
-              key={kind}
-              type="button"
-              onClick={() => setFilter(active ? "all" : kind)}
-              className={`cursor-pointer rounded-2xl border p-4 text-left transition-colors ${
-                active ? "border-gray-900 bg-gray-50 dark:border-neutral-200 dark:bg-neutral-800" : "border-gray-200 bg-white hover:border-gray-300 dark:border-neutral-800 dark:bg-neutral-900"
-              }`}
-            >
-              <p className="text-xs text-gray-500 dark:text-neutral-400">{meta.gap}</p>
-              <p className="mt-1 text-sm font-medium text-gray-950 dark:text-neutral-50">{meta.label}</p>
-              <p className="mt-2 text-2xl font-medium tracking-tight text-gray-950 dark:text-neutral-50">
-                {counts[kind]} <span className="text-sm font-normal text-gray-400">· {share}%</span>
-              </p>
-              <div className="mt-2 h-1 overflow-hidden rounded-full bg-gray-100 dark:bg-neutral-800">
-                <div className={`h-full rounded-full ${meta.bar}`} style={{ width: `${share}%` }} />
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {ourLead !== undefined && theirLead !== undefined && (
-        <div className="mt-3 rounded-2xl bg-gray-50 px-4 py-3 text-sm text-gray-700 dark:bg-neutral-900 dark:text-neutral-300">
-          We flag founders a median of <span className="font-medium text-blue-600 dark:text-blue-400">{weeks(ourLead)}</span> before the round. Winning funds first engaged a median of{" "}
-          <span className="font-medium text-gray-950 dark:text-neutral-50">{weeks(theirLead)}</span> before. {ourLead >= theirLead ? "We usually see founders first; the gap is acting on it." : "Winning funds usually get there first; earlier signals would close the gap."}
-        </div>
-      )}
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-medium text-gray-950 dark:text-neutral-50">
-          {filter === "all" ? "Deals we missed" : MISS_META[filter].label}
+        <h2 className="text-sm font-semibold text-gray-950 dark:text-neutral-50">
+          {filter === "all" ? "All rounds" : MISS_META[filter].label}
           <span className="ml-1.5 font-normal text-gray-400">{shown.length}</span>
         </h2>
         <div className="flex items-center gap-2">
-        <label className="relative inline-flex items-center">
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortKey)}
-            aria-label="Sort deals"
-            className="cursor-pointer appearance-none rounded-xl border border-gray-200 bg-white py-1.5 pr-8 pl-3 text-sm text-gray-700 outline-none hover:border-gray-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
-          >
-            <option value="round">Newest round</option>
-            <option value="raised">Biggest raise</option>
-            <option value="flagged">Flagged earliest</option>
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 text-gray-400" />
-        </label>
-        <label className="relative flex w-[260px] items-center">
-          <Search className="pointer-events-none absolute left-3 h-4 w-4 text-gray-400" />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search deals"
-            aria-label="Search deals"
-            className="w-full rounded-xl border border-gray-200 bg-white py-1.5 pr-3 pl-9 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-gray-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
-          />
-        </label>
+          <label className="relative inline-flex items-center">
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortKey)}
+              aria-label="Sort deals"
+              className="cursor-pointer appearance-none rounded-xl border border-gray-200 bg-white py-1.5 pr-8 pl-3 text-sm text-gray-700 outline-none hover:border-gray-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+            >
+              <option value="round">Newest round</option>
+              <option value="raised">Biggest raise</option>
+              <option value="flagged">Flagged earliest</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 text-gray-400" />
+          </label>
+          <label className="relative flex w-[240px] items-center">
+            <Search className="pointer-events-none absolute left-3 h-4 w-4 text-gray-400" />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search deals"
+              aria-label="Search deals"
+              className="w-full rounded-xl border border-gray-200 bg-white py-1.5 pr-3 pl-9 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-gray-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+            />
+          </label>
         </div>
       </div>
 
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-gray-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-        <div className="min-w-[980px]">
-          <Head />
+      <div className="mt-3 overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="min-w-[1000px]">
+          <div className={`${GRID} h-10 border-b border-gray-200 bg-gray-50 text-[11px] font-medium tracking-wide text-gray-500 uppercase dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400`}>
+            <span>Company</span>
+            <span className="text-right">Raised</span>
+            <span>Led by</span>
+            <span>Founder</span>
+            <span>Who got there first</span>
+            <span>Why we missed</span>
+          </div>
           <div className="divide-y divide-gray-100 dark:divide-neutral-800">
             {shown.map((r) => (
               <Row key={r.deal.id} r={r} onOpenProfile={onOpenProfile} />
@@ -220,9 +308,21 @@ export function RadarView({ onOpenProfile }: { onOpenProfile: (personId: string)
           {shown.length === 0 && <p className="px-5 py-10 text-center text-sm text-gray-500 dark:text-neutral-400">No deals match.</p>}
         </div>
       </div>
-      <p className="mt-3 text-xs text-gray-400 dark:text-neutral-500">
-        Demo data: rounds, meetings and each fund&rsquo;s first touch are invented for the prototype. Live, they&rsquo;d come from round announcements, the CRM and intro and follow activity.
-      </p>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-400 dark:text-neutral-500">
+        <span className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-blue-500" /> We flagged
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-gray-900 dark:bg-neutral-200" /> Winning fund engaged
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-1 rounded-full bg-violet-500" /> Round · track covers {TRACK_DAYS} days
+          </span>
+        </span>
+        <span>Demo data: rounds, meetings and each fund&rsquo;s first touch are invented for the prototype.</span>
+      </div>
     </div>
   );
 }
