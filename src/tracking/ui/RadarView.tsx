@@ -1,4 +1,4 @@
-import { ChevronDown, Clock, EyeOff, Handshake, Radar, Search, type LucideIcon } from "lucide-react";
+import { Atom, Boxes, ChevronDown, Clock, Cpu, EyeOff, Flame, Handshake, Hexagon, Layers, Leaf, Orbit, Radar, Rocket, Search, Shapes, Sparkles, Triangle, Waves, Zap, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { useAssociateDb } from "../../associate/db/store";
 import { newsMoney } from "../news";
@@ -11,10 +11,10 @@ const TRACK_DAYS = 120;
 
 type SortKey = "round" | "raised" | "flagged";
 
-const KIND_LOOK: Record<MissKind, { icon: LucideIcon; edge: string; dot: string; hint: string }> = {
-  "never-saw": { icon: EyeOff, edge: "before:bg-amber-400", dot: "bg-amber-400", hint: "Founder wasn't in FirstSignal" },
-  "saw-no-action": { icon: Clock, edge: "before:bg-orange-500", dot: "bg-orange-500", hint: "Nobody reached out" },
-  "met-lost": { icon: Handshake, edge: "before:bg-rose-500", dot: "bg-rose-500", hint: "Another fund won" },
+const KIND_LOOK: Record<MissKind, { icon: LucideIcon; dot: string; hint: string }> = {
+  "never-saw": { icon: EyeOff, dot: "bg-amber-400", hint: "Founder wasn't in FirstSignal" },
+  "saw-no-action": { icon: Clock, dot: "bg-orange-500", hint: "Nobody reached out" },
+  "met-lost": { icon: Handshake, dot: "bg-rose-500", hint: "Another fund won" },
 };
 
 const STAGE_TONE: Record<string, string> = {
@@ -33,21 +33,20 @@ function pitch(summary: string): string {
   return m ? `Building ${m[1]}` : summary;
 }
 
-/** A colourful initials tile per company, stable by name. */
+const GLYPHS: LucideIcon[] = [Hexagon, Zap, Leaf, Boxes, Sparkles, Waves, Atom, Layers, Orbit, Triangle, Cpu, Rocket, Shapes, Flame];
+
+/** A placeholder logo per company: a glyph on a gradient, stable by name. */
 function CompanyMark({ name }: { name: string }) {
-  const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-  const initials = name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  const h = [...name].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const hue = h % 360;
+  const Glyph = GLYPHS[(h >>> 8) % GLYPHS.length];
   return (
     <span
-      style={{ background: `linear-gradient(135deg, hsl(${hue} 75% 58%), hsl(${(hue + 40) % 360} 70% 45%))` }}
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white shadow-sm ring-1 ring-black/5"
+      style={{ background: `linear-gradient(135deg, hsl(${hue} 78% 60%), hsl(${(hue + 35) % 360} 72% 42%))` }}
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm ring-1 ring-black/5"
+      aria-hidden
     >
-      {initials}
+      <Glyph className="h-5 w-5" strokeWidth={2.25} />
     </span>
   );
 }
@@ -95,7 +94,7 @@ function HeadStart({ r }: { r: RadarRow }) {
   );
 }
 
-const GRID = "grid grid-cols-[minmax(0,1fr)_120px_140px_150px_168px_150px] items-center gap-x-4 pr-5 pl-6";
+const GRID = "grid grid-cols-[minmax(0,1fr)_108px_150px_140px_148px_136px] items-center gap-x-4 px-5";
 
 function Row({ r, onOpenProfile }: { r: RadarRow; onOpenProfile: (id: string) => void }) {
   const meta = MISS_META[r.miss];
@@ -104,12 +103,12 @@ function Row({ r, onOpenProfile }: { r: RadarRow; onOpenProfile: (id: string) =>
   const company = r.deal.company ?? r.deal.headline;
   const stage = r.deal.round ?? "Round";
   return (
-    <div className={`${GRID} relative min-h-[72px] py-3 before:absolute before:top-3 before:bottom-3 before:left-0 before:w-[3px] before:rounded-r ${look.edge} hover:bg-gray-50/70 dark:hover:bg-neutral-800/40`}>
+    <div className={`${GRID} min-h-[76px] py-3 hover:bg-gray-50/70 dark:hover:bg-neutral-800/40`}>
       <div className="flex min-w-0 items-center gap-3">
         <CompanyMark name={company} />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-gray-950 dark:text-neutral-50">{company}</p>
-          <p className="truncate text-xs text-gray-500 dark:text-neutral-400" title={r.deal.summary}>
+          <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-gray-600 dark:text-neutral-300" title={r.deal.summary}>
             {pitch(r.deal.summary)}
           </p>
         </div>
@@ -244,7 +243,6 @@ export function RadarView({ onOpenProfile }: { onOpenProfile: (personId: string)
                     active ? "border-gray-900 bg-gray-950 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950" : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
                   }`}
                 >
-                  <span className={`h-2 w-2 rounded-full ${KIND_LOOK[k].dot}`} />
                   <Icon className="h-3.5 w-3.5 opacity-70" />
                   <span className="font-medium">{meta.label}</span>
                   <span className={active ? "opacity-70" : "text-gray-400"}>
