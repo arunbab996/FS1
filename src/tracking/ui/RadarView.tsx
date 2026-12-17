@@ -1,5 +1,5 @@
 import { Atom, Boxes, ChevronDown, Clock, Cpu, EyeOff, Flame, Handshake, Hexagon, Layers, Leaf, Orbit, Radar, Rocket, Search, Shapes, Sparkles, Triangle, Waves, Zap, type LucideIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAssociateDb } from "../../associate/db/store";
 import { newsMoney } from "../news";
 import { MISS_META, median, radarRows, weeks, type MissKind, type RadarRow } from "../radar";
@@ -12,7 +12,7 @@ const TRACK_DAYS = 120;
 type SortKey = "round" | "raised" | "flagged";
 
 const KIND_LOOK: Record<MissKind, { icon: LucideIcon; dot: string; hint: string }> = {
-  "never-saw": { icon: EyeOff, dot: "bg-amber-400", hint: "Founder wasn't in FirstSignal" },
+  "never-saw": { icon: EyeOff, dot: "bg-amber-400", hint: "Coverage gap" },
   "saw-no-action": { icon: Clock, dot: "bg-orange-500", hint: "Nobody reached out" },
   "met-lost": { icon: Handshake, dot: "bg-rose-500", hint: "Another fund won" },
 };
@@ -94,7 +94,52 @@ function HeadStart({ r }: { r: RadarRow }) {
   );
 }
 
-const GRID = "grid grid-cols-[minmax(0,1fr)_108px_150px_140px_148px_136px] items-center gap-x-4 px-5";
+const GRID = "grid grid-cols-[minmax(0,1fr)_124px_156px_148px_168px_152px] items-center gap-x-4 px-5";
+
+/** Logo and name; hovering or focusing either shows what the company does. */
+function CompanyCell({ r, company }: { r: RadarRow; company: string }) {
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const show = (el: HTMLElement) => {
+    const b = el.getBoundingClientRect();
+    setPos({ top: b.bottom + 8, left: Math.min(b.left, window.innerWidth - 336) });
+  };
+  useEffect(() => {
+    if (!pos) return;
+    const hide = () => setPos(null);
+    window.addEventListener("scroll", hide, true);
+    return () => window.removeEventListener("scroll", hide, true);
+  }, [pos]);
+  return (
+    <div className="min-w-0">
+      <span
+        tabIndex={0}
+        onMouseEnter={(e) => show(e.currentTarget)}
+        onMouseLeave={() => setPos(null)}
+        onFocus={(e) => show(e.currentTarget)}
+        onBlur={() => setPos(null)}
+        className="inline-flex max-w-full cursor-default items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+      >
+        <CompanyMark name={company} />
+        <span className="truncate text-sm font-semibold text-gray-950 decoration-gray-300 underline-offset-4 hover:underline dark:text-neutral-50">{company}</span>
+      </span>
+      {pos && (
+        <div role="tooltip" style={{ top: pos.top, left: pos.left }} className="fixed z-50 w-[320px] rounded-xl border border-gray-200 bg-white p-3.5 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+          <div className="flex items-center gap-2.5">
+            <CompanyMark name={company} />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-gray-950 dark:text-neutral-50">{company}</p>
+              <p className="truncate text-xs text-gray-500 dark:text-neutral-400">
+                {r.deal.round ?? "Round"}
+                {r.deal.amountUsdM !== undefined && ` · ${newsMoney(r.deal.amountUsdM)}`} · led by {r.firm.name}
+              </p>
+            </div>
+          </div>
+          <p className="mt-2.5 text-sm leading-snug text-gray-700 dark:text-neutral-300">{pitch(r.deal.summary)}</p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Row({ r, onOpenProfile }: { r: RadarRow; onOpenProfile: (id: string) => void }) {
   const meta = MISS_META[r.miss];
@@ -103,20 +148,12 @@ function Row({ r, onOpenProfile }: { r: RadarRow; onOpenProfile: (id: string) =>
   const company = r.deal.company ?? r.deal.headline;
   const stage = r.deal.round ?? "Round";
   return (
-    <div className={`${GRID} min-h-[76px] py-3 hover:bg-gray-50/70 dark:hover:bg-neutral-800/40`}>
-      <div className="flex min-w-0 items-center gap-3">
-        <CompanyMark name={company} />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-950 dark:text-neutral-50">{company}</p>
-          <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-gray-600 dark:text-neutral-300" title={r.deal.summary}>
-            {pitch(r.deal.summary)}
-          </p>
-        </div>
-      </div>
+    <div className={`${GRID} min-h-[60px] py-2.5 hover:bg-gray-50/70 dark:hover:bg-neutral-800/40`}>
+      <CompanyCell r={r} company={company} />
 
       <div className="min-w-0 text-right">
         <p className="text-base font-semibold tracking-tight text-gray-950 tabular-nums dark:text-neutral-50">{r.deal.amountUsdM !== undefined ? newsMoney(r.deal.amountUsdM) : "—"}</p>
-        <p className="mt-0.5 flex items-center justify-end gap-1.5 text-xs" title={fullDate(r.deal.at)}>
+        <p className="mt-0.5 flex items-center justify-end gap-1.5 text-xs whitespace-nowrap" title={fullDate(r.deal.at)}>
           <span className={`rounded px-1.5 py-px text-[11px] font-medium ${STAGE_TONE[stage] ?? STAGE_TONE.Seed}`}>{stage}</span>
           <span className="text-gray-500 tabular-nums dark:text-neutral-400">{shortDate(r.deal.at)}</span>
         </p>
